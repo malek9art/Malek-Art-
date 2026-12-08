@@ -12,7 +12,7 @@ import { DESIGNER_CONFIG_TEXT, DESIGNER_SERVICES, DESIGNER_SKILLS } from '../des
 /* Fingerprints (djb2, base36) of the exact sample texts the old site seeded.
    Only a byte-for-byte untouched sample matches; anything the owner edited
    is real content and is shown as written. */
-const fp = (v: string) => {
+export const fp = (v: string) => {
   let x = 5381;
   for (const ch of v) x = ((x * 33) ^ (ch.codePointAt(0) as number)) >>> 0;
   return x.toString(36);

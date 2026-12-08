@@ -1,8 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowDown } from 'lucide-react';
 import { Stat, SiteConfig } from '../types';
 import { FadeIn, FitText, Magnet } from './ui/motion';
 import { CtaButton, GhostButton } from './ui/primitives';
+import Portrait3D from './Portrait3D';
+import { portraitCutout } from '../lib/portrait';
+
+const CUTOUT_RATIO = 597 / 532; // width / height of the shipped cut-out
 
 interface HeroProps {
   currentLang: 'ar' | 'en';
@@ -31,8 +36,72 @@ export default function Hero({ currentLang, config, onCtaClick, t }: HeroProps) 
   const location = (config.resumeLocation || '').split('/').map((s) => s.trim()).filter(Boolean);
   const locationText = location.length > 1 ? (isRtl ? location[0] : location[1]) : location[0];
 
+  // ── 3D portrait sizing: fill the space under the headline, standing on the bottom edge ──
+  const cutout = portraitCutout(config);
+  const sectionRef = useRef<HTMLElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState(CUTOUT_RATIO);
+  const [box, setBox] = useState<{ w: number; h: number; bottom: number } | null>(null);
+
+  useEffect(() => {
+    if (!cutout) return;
+    const probe = new Image();
+    probe.onload = () => probe.naturalHeight && setRatio(probe.naturalWidth / probe.naturalHeight);
+    probe.src = cutout;
+  }, [cutout]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const head = headRef.current;
+    if (!cutout || !section || !head) return;
+    // Layout top of an element inside the section (ignores scroll/entry transforms).
+    const topIn = (el: HTMLElement) => {
+      let y = 0;
+      for (let n: HTMLElement | null = el; n && n !== section; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+      return y;
+    };
+    const measure = () => {
+      const bar = barRef.current;
+      const vw = window.innerWidth;
+      const sh = section.clientHeight;
+      const headBottom = topIn(head) + head.offsetHeight;
+      let maxW = vw < 640 ? vw * 1.05 : vw < 1024 ? vw * 0.8 : Math.min(vw * 0.5, 900);
+      let bottom = 0;
+      let h: number;
+      if (vw >= 1024 && bar) {
+        // Wide screens: stand on the bottom edge, between the text block and the buttons.
+        const center = section.getBoundingClientRect().left + section.clientWidth / 2;
+        let free = Infinity;
+        for (const child of Array.from(bar.children) as HTMLElement[]) {
+          const r = child.getBoundingClientRect();
+          free = Math.min(free, r.right < center ? center - r.right : r.left > center ? r.left - center : 0);
+        }
+        // The lower part fades out, so it may pass a little under the side text.
+        if (Number.isFinite(free)) maxW = Math.min(maxW, Math.max(2 * free + 140, vw * 0.3));
+        h = sh - headBottom + sh * 0.06; // head tucks slightly behind the headline
+      } else {
+        // Phones & tablets: sit between the headline and the text, no overlap.
+        const barTop = bar ? topIn(bar) : sh;
+        bottom = Math.max(0, sh - barTop - 8);
+        h = barTop + 8 - headBottom + sh * 0.015;
+      }
+      h = Math.max(h, sh * 0.3);
+      let w = h * ratio;
+      if (w > maxW) { w = maxW; h = w / ratio; }
+      setBox({ w, h, bottom });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(section);
+    ro.observe(head);
+    if (barRef.current) ro.observe(barRef.current);
+    return () => ro.disconnect();
+  }, [cutout, ratio]);
+
   return (
     <section
+      ref={sectionRef}
       id="home"
       aria-label={isRtl ? 'المقدمة' : 'Introduction'}
       className="relative h-[100svh] min-h-[600px] md:min-h-[680px] flex flex-col overflow-hidden bg-ml-bg"
@@ -69,7 +138,7 @@ export default function Hero({ currentLang, config, onCtaClick, t }: HeroProps) 
         </FadeIn>
 
         {/* Headline */}
-        <motion.div style={reduce ? undefined : { y: headY, opacity: headOpacity }} className="mt-5 sm:mt-6 md:mt-4 overflow-hidden">
+        <motion.div ref={headRef} style={reduce ? undefined : { y: headY, opacity: headOpacity }} className="mt-5 sm:mt-6 md:mt-4 overflow-hidden">
           <FadeIn immediate delay={0.15} y={40}>
             <FitText
               as="h1"
@@ -84,7 +153,7 @@ export default function Hero({ currentLang, config, onCtaClick, t }: HeroProps) 
         <div className="flex-1" />
 
         {/* Bottom bar */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 sm:gap-10">
+        <div ref={barRef} className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 sm:gap-10">
           <FadeIn immediate delay={0.35} y={20} className="max-w-[34ch] sm:max-w-[30ch] md:max-w-[36ch]">
             <p
               className="font-display ml-caps font-light ml-wide leading-snug text-ml-fg"
@@ -108,8 +177,20 @@ export default function Hero({ currentLang, config, onCtaClick, t }: HeroProps) 
         </div>
       </div>
 
-      {/* Floating brand mark (CMS profile image) */}
-      {config.profileImg && (
+      {/* Portrait: large cut-out in 3D when a transparent version exists */}
+      {cutout && box && (
+        <Portrait3D
+          src={cutout}
+          alt={fullName || (isRtl ? 'الصورة الشخصية' : 'Portrait')}
+          width={box.w}
+          height={box.h}
+          bottom={box.bottom}
+          scrollY={scrollY}
+        />
+      )}
+
+      {/* Otherwise the framed profile photo */}
+      {!cutout && config.profileImg && (
         <motion.div
           style={reduce ? undefined : { y: markY }}
           className="absolute z-[5] left-1/2 -translate-x-1/2 top-[50%] sm:top-[52%] -translate-y-1/2 pointer-events-auto"
@@ -131,15 +212,15 @@ export default function Hero({ currentLang, config, onCtaClick, t }: HeroProps) 
         </motion.div>
       )}
 
-      {/* Scroll cue */}
-      <button
+      {/* Scroll cue (the portrait takes the centre when shown) */}
+      {!cutout && <button
         type="button"
         onClick={() => onCtaClick('showcase')}
         className="ml-focus hidden lg:flex absolute z-10 bottom-10 left-1/2 -translate-x-1/2 w-11 h-11 rounded-full border border-ml-line text-ml-fg-2 hover:text-ml-fg items-center justify-center cursor-pointer"
         aria-label={isRtl ? 'مرّر للأسفل' : 'Scroll down'}
       >
         <ArrowDown className="w-4 h-4 animate-bounce" />
-      </button>
+      </button>}
     </section>
   );
 }
