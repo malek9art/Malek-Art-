@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Who may edit the site ───────────────────────────────────────────
+    // Who may edit the site
     // Being signed in is NOT enough: Firebase email/password sign-up is open
     // to anyone who has the public web API key. Only the owner account, or
     // accounts the owner listed in admin_users with an admin/editor role,
