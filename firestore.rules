@@ -1,40 +1,70 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. Public Read / Admin Write CMS Collections
+
+    // ── Who may edit the site ───────────────────────────────────────────
+    // Being signed in is NOT enough: Firebase email/password sign-up is open
+    // to anyone who has the public web API key. Only the owner account, or
+    // accounts the owner listed in admin_users with an admin/editor role,
+    // may change content.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function isOwner() {
+      return signedIn() && myEmail() == 'malikalwesabi@gmail.com';
+    }
+    function roleIn(roles) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admin_users/$(myEmail()))
+        && get(/databases/$(database)/documents/admin_users/$(myEmail())).data.get('role', '') in roles;
+    }
+    function isEditor() {
+      return isOwner() || roleIn(['admin', 'editor']);
+    }
+    function isStaff() {
+      return isEditor() || roleIn(['viewer']);
+    }
+
+    // 1. Public read / editor write CMS collections
     match /projects/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isEditor();
     }
     match /services/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isEditor();
     }
     match /skills/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isEditor();
     }
     match /config/{id} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isEditor();
     }
 
-    // 2. Public Create / Public Read / Protected Modify Leads Collections
+    // 2. Public submissions
     match /reviews/{id} {
       allow read: if true;
-      allow create: if true;
-      allow update, delete: if request.auth != null;
+      // Visitors may submit a review, but only as 'pending' (so nobody can
+      // publish an approved review without the admin).
+      allow create: if isEditor() || request.resource.data.status == 'pending';
+      allow update, delete: if isEditor();
     }
     match /messages/{id} {
-      allow read: if request.auth != null;
       allow create: if true;
-      allow update, delete: if request.auth != null;
+      allow read: if isStaff();
+      allow update, delete: if isEditor();
     }
 
-    // 3. Administrative Accounts Data Collection
+    // 3. Admin accounts: each signed-in user can read their own entry;
+    //    only the owner can grant or change roles.
     match /admin_users/{email} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow read: if isOwner() || (signedIn() && myEmail() == email);
+      allow write: if isOwner();
     }
   }
 }

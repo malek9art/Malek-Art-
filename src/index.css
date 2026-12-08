@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
+/* Thmanyah Sans: the licence doesn't allow serving the files from this site,
+   so only a copy installed on the visitor's device is used (local()).
+   The site's Thmanyah font is the one uploaded from the admin panel
+   (config/custom_font), which is injected at runtime by src/lib/fonts.ts. */
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('./assets/fonts/thmanyah/ThmanyahSans-Regular.woff2') format('woff2');
+  src: local('Thmanyah Sans'), local('Thmanyah Sans Regular'), local('ThmanyahSans-Regular');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -10,7 +14,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('./assets/fonts/thmanyah/ThmanyahSans-Medium.woff2') format('woff2');
+  src: local('Thmanyah Sans Medium'), local('ThmanyahSans-Medium');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -18,7 +22,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('./assets/fonts/thmanyah/ThmanyahSans-Bold.woff2') format('woff2');
+  src: local('Thmanyah Sans Bold'), local('ThmanyahSans-Bold');
   font-weight: 700;
   font-style: normal;
   font-display: swap;

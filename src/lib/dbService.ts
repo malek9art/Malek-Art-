@@ -408,6 +408,9 @@ export function subscribeCustomFont(onUpdate: (font: CustomFontData | null) => v
   return onSnapshot(
     docRef,
     (docSnap) => {
+      // A missing doc read from the local cache (offline / not synced yet) is
+      // not a deletion: keep the cached font until the server confirms.
+      if (docSnap.metadata.fromCache && !docSnap.exists()) return;
       onUpdate(docSnap.exists() ? (docSnap.data() as CustomFontData) : null);
     },
     (error) => {

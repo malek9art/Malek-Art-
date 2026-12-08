@@ -95,7 +95,7 @@ const DYNAMIC_LINK_ID = 'dynamic-font-stylesheet';
  *
  * If the Google Fonts stylesheet fails to load (network issue, blocked by
  * ad-blocker, etc.), the CSS variable gracefully falls back to "Thmanyah Sans"
- * which is bundled locally — so Arabic text always renders properly.
+ * (used when installed on the visitor’s device), then the system fonts.
  */
 export function applyFont(cfg: FontConfig): void {
   if (typeof document === 'undefined') return;
@@ -115,7 +115,7 @@ export function applyFont(cfg: FontConfig): void {
       link = document.createElement('link');
       link.id = DYNAMIC_LINK_ID;
       link.rel = 'stylesheet';
-      // On load error, fall back to local Thmanyah Sans (already bundled).
+      // On load error, fall back to Thmanyah Sans (if installed) / system fonts.
       link.onerror = () => {
         document.documentElement.style.setProperty(
           '--font-active',
