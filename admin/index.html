@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Malek Logic | Graphic Designer &amp; Video Editor</title>
+    <meta name="description" content="Malek Ahmed (Malek Logic) — graphic designer &amp; video editor: brand identity, social media design, promos, commercials, event highlights and reels. مالك أحمد — مصمم جرافيك ومونتير: هويات بصرية، تصاميم سوشيال ميديا، برومو، إعلانات، فعاليات وريلز." />
+    <meta name="theme-color" content="#0C0C0C" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Malek Logic | Graphic Designer &amp; Video Editor" />
+    <meta property="og:description" content="Graphic design and video editing by Malek Ahmed (Malek Logic): brand identity, promos, commercials, event highlights and reels." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&display=swap" />
+    <script>
+      // Apply theme BEFORE first paint to avoid a flash of the wrong color scheme.
+      (function () {
+        try {
+          // The portfolio is designed dark-first; light mode stays available via the toggle.
+          var t = localStorage.getItem('malek_theme');
+          if (t !== 'light' && t !== 'dark') t = 'dark';
+          var el = document.documentElement;
+          el.classList.add(t);
+          el.style.background = t === 'light' ? '#F3F3F1' : '#0C0C0C';
+        } catch (e) {}
+      })();
+      // Apply the active font BEFORE first paint to prevent FOUC.
+      // Reads the previously saved font choice from localStorage and sets the
+      // --font-active CSS variable so the first rendered frame uses the right font.
+      (function () {
+        try {
+          var cfg = JSON.parse(localStorage.getItem('malek_config') || '{}');
+          var fontId = cfg.fontFamily || 'thmanyah-sans';
+          var customFamily = cfg.customFontFamily || '';
+
+          // Font stack map (mirrors src/lib/fonts.ts FONT_OPTIONS)
+          var fontMap = {
+            'thmanyah-sans': '"Thmanyah Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+            'cairo': '"Cairo", "Thmanyah Sans", sans-serif',
+            'tajawal': '"Tajawal", "Thmanyah Sans", sans-serif',
+            'ibm-plex-arabic': '"IBM Plex Sans Arabic", "Thmanyah Sans", sans-serif',
+            'custom': customFamily ? '"' + customFamily + '", "Thmanyah Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif' : '"Thmanyah Sans", sans-serif'
+          };
+          var family = fontMap[fontId] || fontMap['thmanyah-sans'];
+          document.documentElement.style.setProperty('--font-active', family);
+
+          // Pre-inject Google Fonts stylesheet for non-local fonts BEFORE first paint
+          if (fontId === 'cairo' || fontId === 'tajawal' || fontId === 'ibm-plex-arabic') {
+            var hrefs = {
+              'cairo': 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&display=swap',
+              'tajawal': 'https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap',
+              'ibm-plex-arabic': 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap'
+            };
+            var link = document.createElement('link');
+            link.id = 'dynamic-font-stylesheet';
+            link.rel = 'stylesheet';
+            link.href = hrefs[fontId];
+            document.head.appendChild(link);
+          }
+
+          // Pre-inject custom @font-face rules from local storage if available
+          if (fontId === 'custom') {
+            var fontData = JSON.parse(localStorage.getItem('malek_custom_font') || 'null');
+            if (fontData && fontData.family) {
+              var weights = [
+                { weight: 400, file: fontData.regular },
+                { weight: 500, file: fontData.medium },
+                { weight: 700, file: fontData.bold }
+              ].filter(function(w) { return w.file && w.file.src; });
+              if (weights.length > 0) {
+                var style = document.createElement('style');
+                style.id = 'custom-font-faces';
+                style.textContent = weights.map(function(w) {
+                  return '@font-face { font-family: "' + fontData.family + '"; src: url("' + w.file.src + '") format("' + w.file.fmt + '"); font-weight: ' + w.weight + '; font-display: swap; }';
+                }).join('\n');
+                document.head.appendChild(style);
+              }
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="../assets/index-BZ5CANlH.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-Bxv4lnaG.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
