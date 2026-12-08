@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Shield, LogOut, Sun, Moon } from 'lucide-react';
+import { Menu, X, LogOut, Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useTheme } from '../theme/useTheme';
 import { EASE_OUT } from './ui/motion';
@@ -165,7 +165,7 @@ export default function Navbar({
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
 
-            {isAdminMode ? (
+            {isAdminMode && (
               <button
                 type="button"
                 onClick={() => setIsAdminMode(false)}
@@ -174,20 +174,6 @@ export default function Navbar({
               >
                 <LogOut className="w-4 h-4" />
                 <span>{t.navAdminExit}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdminMode(true);
-                  setActiveSection('admin');
-                }}
-                id="admin-login-btn"
-                className={`${iconBtn} hidden sm:flex`}
-                title={t.navAdmin}
-                aria-label={t.navAdmin}
-              >
-                <Shield className="w-4 h-4" />
               </button>
             )}
 
@@ -244,8 +230,8 @@ export default function Navbar({
               })}
             </ul>
 
-            <div className="mt-auto pt-10 flex flex-wrap items-center gap-3">
-              {isAdminMode ? (
+            {isAdminMode && (
+              <div className="mt-auto pt-10 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -257,20 +243,8 @@ export default function Navbar({
                   <LogOut className="w-4 h-4" />
                   {t.navAdminExit}
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAdminMode(true);
-                    setIsOpen(false);
-                  }}
-                  className="ml-focus inline-flex items-center gap-2 h-11 px-5 rounded-full border border-ml-line text-ml-fg-2 text-sm font-medium"
-                >
-                  <Shield className="w-4 h-4" />
-                  {t.navAdmin}
-                </button>
-              )}
-            </div>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

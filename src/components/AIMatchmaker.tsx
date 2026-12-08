@@ -18,7 +18,7 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
   const [error, setError] = useState('');
 
   // Selected design basics states
-  const [serviceType, setServiceType] = useState('landing_page');
+  const [serviceType, setServiceType] = useState('promo');
   const [colorVibe, setColorVibe] = useState('dark_navy');
   const [designStyle, setDesignStyle] = useState('minimalist');
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(['bilingual', 'seo', 'motion']);
@@ -262,11 +262,12 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                   onChange={(e) => setServiceType(e.target.value)}
                   className="w-full text-xs rounded-xl bg-black/60 border border-white/10 p-3 text-white focus:outline-none focus:border-[#1C99ED] font-semibold cursor-pointer"
                 >
-                  <option value="landing_page">{isRtl ? "صفحة هبوط إعلانية" : "Promotional Landing Page"}</option>
-                  <option value="ecommerce">{isRtl ? "متجر تجارة إلكتروني متكامل" : "E-Commerce Store"}</option>
-                  <option value="dashboard">{isRtl ? "لوحة تحكم ونظام مخصص" : "Custom System / Dashboard"}</option>
+                  <option value="promo">{isRtl ? "فيديو برومو أو إعلان" : "Promo / Commercial Video"}</option>
+                  <option value="event">{isRtl ? "تغطية ومونتاج فعالية" : "Event Coverage & Editing"}</option>
+                  <option value="reels">{isRtl ? "ريلز ومحتوى قصير" : "Reels & Short-form Content"}</option>
+                  <option value="motion">{isRtl ? "موشن جرافيك" : "Motion Graphics"}</option>
                   <option value="branding">{isRtl ? "تصميم شعار وهوية بصرية" : "Logo & Brand Identity"}</option>
-                  <option value="mobile_app">{isRtl ? "نموذج تطبيق جوال ذكي" : "Mobile App Prototype"}</option>
+                  <option value="social">{isRtl ? "تصاميم سوشيال ميديا" : "Social Media Designs"}</option>
                 </select>
               </div>
 
@@ -537,8 +538,8 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                       </h3>
                       <p className="text-[11px] text-white/50 font-sans">
                         {isRtl
-                          ? "أدخل بياناتك للتواصل واستكمال الإبداع لتسليم المشروع للمطور ممتلئاً بكافة اختياراتك."
-                          : "Verify your contact details to submit this planning report and choices to the developer."}
+                          ? "أدخل بياناتك للتواصل لإرسال طلبك مع كل اختياراتك."
+                          : "Add your contact details to send this brief with your choices."}
                       </p>
                     </div>
                   </div>
@@ -551,12 +552,12 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                     >
                       <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto animate-bounce" />
                       <h4 className="text-sm font-bold text-white font-sans">
-                        {isRtl ? "تم إرسال طلبك بنجاح للمطور!" : "Design Request Submitted Successfully!"}
+                        {isRtl ? "تم إرسال طلبك بنجاح!" : "Design Request Submitted Successfully!"}
                       </h4>
                       <p className="text-xs text-white/75 leading-relaxed max-w-lg mx-auto font-sans">
                         {isRtl
                           ? "تم تسجيل خيارات التصميم والبيانات الشخصية وتقرير الذكاء الاصطناعي بنجاح في قاعدة بيانات لوحة التحكم. سيتواصل معك مالك أرت وفريق التطوير قريباً لمباشرة معالجة طلبك!"
-                          : "Your custom visual assets, design preferences, and contact details have been registered into the developer's console queue. Malek Art team will follow up within 24 hours!"}
+                          : "Your custom visual assets, design preferences, and contact details have been received. I'll get back to you soon!"}
                       </p>
                     </motion.div>
                   ) : (
@@ -613,7 +614,7 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                           rows={2}
                           value={clientNotes}
                           onChange={(e) => setClientNotes(e.target.value)}
-                          placeholder={isRtl ? "أضف أي تفاصيل تود من المطور الالتزام بها أثناء المراجعة..." : "Any extra guidelines or constraints..."}
+                          placeholder={isRtl ? "أضف أي تفاصيل مهمة للعمل..." : "Any extra guidelines or constraints..."}
                           className="w-full text-xs rounded-xl bg-black/50 border border-white/10 p-3.5 text-white focus:outline-none focus:border-[#1C99ED]"
                         />
                       </div>
@@ -630,8 +631,8 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                         />
                         <label htmlFor="consent-checkbox" className="text-[11px] text-white/80 cursor-pointer selection:bg-transparent leading-relaxed font-sans">
                           {isRtl
-                            ? "أوافق على استكمال معالجة طلب التصميم بواسطة المطور وأقر بدقة الخيارات المحسوبة أعلاه وأفوض فريق العمل للبدء بالخطوات الفنية مع تواصلهم الهاتفي أو الإلكتروني."
-                            : "I authorize submitting this design proposal, preferred options, and report to the developer console, agreeing that team will follow up directly."}
+                            ? "أوافق على إرسال هذا الطلب والتواصل معي هاتفياً أو عبر البريد لاستكمال التفاصيل."
+                            : "I agree to send this brief and to be contacted by phone or email about it."}
                         </label>
                       </div>
 
@@ -641,7 +642,7 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                           disabled={requestSending || !agreeConsent}
                           className="px-8 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-brand-primary hover:opacity-95 text-xs text-white font-bold uppercase tracking-wider shadow-lg shadow-emerald-500/10 cursor-pointer transition-all disabled:opacity-40 font-sans"
                         >
-                          {requestSending ? (isRtl ? "جاري تسجيل طلبك..." : "Registering...") : (isRtl ? "موافق وإرسال طلب التصميم للمطور ✓" : "Confirm & Submit Proposal ✓")}
+                          {requestSending ? (isRtl ? "جاري تسجيل طلبك..." : "Registering...") : (isRtl ? "إرسال الطلب ✓" : "Confirm & Submit Proposal ✓")}
                         </button>
                       </div>
                     </form>

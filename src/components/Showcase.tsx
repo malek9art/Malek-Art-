@@ -1,6 +1,8 @@
 import { useMemo, useRef, Fragment, ReactNode } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform, MotionValue } from 'motion/react';
+import { Play } from 'lucide-react';
 import { Project, Service, Skill } from '../types';
+import { projectVideos } from '../lib/videoMedia';
 
 interface ShowcaseProps {
   currentLang: 'ar' | 'en';
@@ -9,7 +11,7 @@ interface ShowcaseProps {
   skills: Skill[];
 }
 
-type Media = { src: string; alt: string };
+type Media = { src: string; alt: string; video?: boolean };
 
 /**
  * Horizontal visual showcase: two rows that slide in opposite directions as
@@ -36,10 +38,19 @@ export default function Showcase({ currentLang, projects, services, skills }: Sh
       .filter((p) => p.isVisible !== false)
       .forEach((p) => {
         const title = isRtl ? p.titleAr || p.titleEn : p.titleEn || p.titleAr;
+        const vids = projectVideos(p);
         [p.image, ...(p.gallery || [])].forEach((src, i) => {
           if (src && !seen.has(src)) {
             seen.add(src);
-            out.push({ src, alt: i === 0 ? title : `${title} — ${i + 1}` });
+            out.push({ src, alt: i === 0 ? title : `${title} — ${i + 1}`, video: i === 0 && vids.length > 0 });
+          }
+        });
+        // Platform thumbnails of the clips (YouTube / Drive) count as real work too.
+        vids.forEach((v, i) => {
+          const src = v.parsed.thumbnail;
+          if (src && !seen.has(src)) {
+            seen.add(src);
+            out.push({ src, alt: `${title} — ${i + 1}`, video: true });
           }
         });
       });
@@ -125,7 +136,7 @@ function Row({ x, reduce, children }: { x: MotionValue<string>; reduce: boolean;
 
 function ImageTile({ media }: { media: Media }) {
   return (
-    <div className="group shrink-0 w-[300px] h-[193px] sm:w-[420px] sm:h-[270px] rounded-2xl overflow-hidden bg-ml-bg-2 border border-ml-line-2">
+    <div className="group relative shrink-0 w-[300px] h-[193px] sm:w-[420px] sm:h-[270px] rounded-2xl overflow-hidden bg-ml-bg-2 border border-ml-line-2">
       <img
         src={media.src}
         alt={media.alt}
@@ -133,6 +144,7 @@ function ImageTile({ media }: { media: Media }) {
         decoding="async"
         className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
       />
+      {media.video && <PlayMark />}
     </div>
   );
 }
@@ -153,7 +165,7 @@ function WordTile({ word, outline, small }: { word: string; outline?: boolean; s
 
 function Chip({ media }: { media: Media }) {
   return (
-    <span className="group shrink-0 inline-block w-[150px] h-[84px] sm:w-[220px] sm:h-[120px] md:w-[280px] md:h-[150px] rounded-full overflow-hidden border border-ml-line bg-ml-bg-2 mx-1 sm:mx-3">
+    <span className="group relative shrink-0 inline-block w-[150px] h-[84px] sm:w-[220px] sm:h-[120px] md:w-[280px] md:h-[150px] rounded-full overflow-hidden border border-ml-line bg-ml-bg-2 mx-1 sm:mx-3">
       <img
         src={media.src}
         alt={media.alt}
@@ -161,10 +173,21 @@ function Chip({ media }: { media: Media }) {
         decoding="async"
         className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
       />
+      {media.video && <PlayMark small />}
     </span>
   );
 }
 
 function Dot() {
   return <span className="shrink-0 w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-ml-accent mx-2 sm:mx-4" aria-hidden="true" />;
+}
+
+function PlayMark({ small }: { small?: boolean }) {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none" aria-hidden="true">
+      <span className={`${small ? 'w-8 h-8' : 'w-12 h-12'} rounded-full bg-white/90 text-black flex items-center justify-center`}>
+        <Play className={`${small ? 'w-3 h-3' : 'w-4 h-4'} fill-current translate-x-[8%]`} />
+      </span>
+    </span>
+  );
 }

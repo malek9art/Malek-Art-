@@ -26,6 +26,12 @@ export interface FontOption {
 
 export const CUSTOM_FONT_ID = 'custom';
 
+/** The uploaded font is the site's ARABIC font: it covers Arabic script
+ *  (letters, punctuation, Arabic-Indic digits); Latin text falls through to
+ *  LATIN_STACK so English words never render in an Arabic font's Latin cut. */
+export const ARABIC_RANGE = 'U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+25CC';
+const LATIN_STACK = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
 export const FONT_OPTIONS: FontOption[] = [
   {
     id: 'thmanyah-sans',
@@ -104,7 +110,7 @@ export function applyFont(cfg: FontConfig): void {
   let family = font.family;
   if (cfg.fontFamily === CUSTOM_FONT_ID) {
     const name = cfg.customFontFamily?.trim();
-    family = name ? `"${name}", "Thmanyah Sans", sans-serif` : font.family;
+    family = name ? `"${name}", "Thmanyah Sans", ${LATIN_STACK}` : font.family;
   }
   document.documentElement.style.setProperty('--font-active', family);
 
@@ -182,7 +188,7 @@ export function injectCustomFontFaces(data: CustomFontData | null): void {
   style.textContent = weights
     .map(
       (x) =>
-        `@font-face { font-family: "${data!.family}"; src: url("${x.file!.src}") format("${x.file!.fmt}"); font-weight: ${x.weight}; font-display: swap; }`
+        `@font-face { font-family: "${data!.family}"; src: url("${x.file!.src}") format("${x.file!.fmt}"); font-weight: ${x.weight}; font-display: swap; unicode-range: ${ARABIC_RANGE}; }`
     )
     .join('\n');
   if (!existing) document.head.appendChild(style);

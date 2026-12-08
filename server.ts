@@ -218,7 +218,8 @@ User Keywords/Preferences: "${keywords || ""}"
 
         const relatedProject = projects && projects[matchedIndex] ? projects[matchedIndex] : null;
 
-        const selServAr = basics?.serviceType === 'landing_page' ? 'صفحة هبوط إعلانية وثنائية اللغة لترويج حملتك' : basics?.serviceType === 'ecommerce' ? 'متجر تجارة إلكتروني متكامل مزود ببوابة دفع وسلة تسوق مدمجة' : basics?.serviceType === 'dashboard' ? 'نظام إدارة مخصص مع لوحة تحكم إدارية ذكية ومخططات بيانية' : basics?.serviceType === 'branding' ? 'هوية بصرية كاملة وتصميم شعار ملهم ومتميز' : 'نموذج تطبيق جوال ذكي تفاعلي بالكامل لخدمة عملائك';
+        const servMapAr: Record<string, string> = { promo: 'فيديو برومو / إعلان', event: 'تغطية ومونتاج فعالية', reels: 'ريلز ومحتوى قصير', motion: 'موشن جرافيك', branding: 'هوية بصرية وشعار', social: 'تصاميم سوشيال ميديا' };
+        const selServAr = servMapAr[basics?.serviceType] || 'عمل تصميم أو فيديو';
         const selColorAr = basics?.colorVibe === 'dark_navy' ? 'لوحة ألوان كحلية داكنة بلمسات زرقاء كهربائية' : basics?.colorVibe === 'minimal_light' ? 'أسلوب سويسري أبيض ناصع وتصميم مبسط فائق النقاء' : basics?.colorVibe === 'botanical' ? 'لوحة ألوان نباتية ترابية هادئة ومنعشة ومريحة للعين' : 'لوحة ألوان كحلية احترافية ومظهر وقار تنفيذي للشركات';
         const selStyleAr = basics?.designStyle === 'minimalist' ? 'مبسط جداً يركز على المحتوى والمساحات السلبية الأنيقة' : basics?.designStyle === 'cyber' ? 'أسلوب مستقبلي جريء يتضمن عناصر زجاجية Glassmorphism عالية التأثير' : basics?.designStyle === 'classy' ? 'أسلوب كلاسيكي راقٍ يتميز بخطوط Serif الأنيقة والتفاصيل الذهبية الفخمة' : 'طابع مفعم بالجرأة، ذو تباين عالٍ وحشوات ثقيلة ملفتة للنظر';
         const selFeaturesAr = (basics?.features || []).map((f: string) => f === 'bilingual' ? 'دعم العربية والإنجليزية' : f === 'seo' ? 'تهيئة شاملة لمحركات البحث (SEO)' : f === 'motion' ? 'حركات انتقالية وتفاعل سلس مع التمرير (Motion)' : f === 'dark_mode' ? 'دعم الوضع الداكن التلقائي' : f === 'auth' ? 'نظام مستخدمين وتسجيل آمن' : 'تنبيهات فورية مرنة').join('، ') || 'المميزات القياسية، متجاوبة للـ Mobile والويب';
@@ -231,19 +232,19 @@ User Keywords/Preferences: "${keywords || ""}"
 2. **الطابع العام للواجهات**: اخترنا تطبيق الأسلوب الـ **${selStyleAr}** لتحقيق التناسق واكتساب ولاء زوارك فور الدخول للموقع.
 3. **الخصائص والوظائف المدمجة**: سنقوم بـتضمين: **${selFeaturesAr}**.
 
-### 🛠️ الأدوات والخطوات التقنية المقترحة من مالك أرت:
-- **واجهة العميل (Frontend)**: استخدام **React 19** مع **Vite** لتأمين بنية مستدامة سريعة التحميل، مع تحري الـ Mini-bundles لضمان تحميل الصفحة في أقل من 1.5 ثانية.
-- **التفاعل الفائق**: دمج مكتبة **Motion** لتنفيذ تأثيرات تمرير ثلاثية الأبعاد خفيفة تعطي الزوار شعوراً بالتكامل والفخامة.
-- **النظام الخلفي واستضافة البيانات**: دمج قاعدة بيانات سحابية متجاوبة توفر تحديثات فورية وإشعار ذكي فوري للمطور.
+### 🎬 خطوات التنفيذ المقترحة:
+- **الفكرة والسكريبت**: تحديد الرسالة والجمهور والمدة المناسبة للمنصة (يوتيوب، ريلز، شاشات الفعالية).
+- **التصميم والمونتاج**: تصميم العناصر البصرية، ثم المونتاج وإيقاع اللقطات والموسيقى والمؤثرات وتصحيح الألوان.
+- **التسليم**: نسخ جاهزة للنشر بمقاسات 16:9 و9:16 و1:1 حسب احتياجك.
 
 ### ⏱️ الإطار الزمني المقدر:
-- **مرحلة التصميم والتخطيط (UI/UX)**: 7 إلى 10 أيام عمل لمطابقة الأساسيات المعروضة.
-- **مرحلة البرمجة والتطوير واختبار الأداء**: 14 إلى 20 يوم عمل.
-- **الإطلاق والصيانة والتحسين لـ SEO**: 3 أيام عمل.
+- **التحضير والتصميم**: 2 إلى 4 أيام عمل.
+- **المونتاج والمراجعات**: 3 إلى 7 أيام عمل حسب طول العمل.
 
 *(هذا التحليل تم إنتاجه بمحاكي الذكاء الاصطناعي مدمجاً بخياراتك الأساسية. لتفعيل الاستشارة الحية من طراز Gemini AI، يرجى تزويد مفتاح GEMINI_API_KEY في إعدادات التطبيق)*`;
 
-        const selServEn = basics?.serviceType === 'landing_page' ? 'High-converting Promotional Landing Page' : basics?.serviceType === 'ecommerce' ? 'E-Commerce system equipped with Stripe and Cart controls' : basics?.serviceType === 'dashboard' ? 'Custom system with administrative controls, dashboard grids, and custom metrics' : basics?.serviceType === 'branding' ? 'Inspired Brand Identity & Custom Logo' : 'Interactive Prototype Mobile Application';
+        const servMapEn: Record<string, string> = { promo: 'Promo / commercial video', event: 'Event coverage & editing', reels: 'Reels & short-form content', motion: 'Motion graphics', branding: 'Brand identity & logo', social: 'Social media designs' };
+        const selServEn = servMapEn[basics?.serviceType] || 'Design or video work';
         const selColorEn = basics?.colorVibe === 'dark_navy' ? 'Dark Navy with Electric Blue accents' : basics?.colorVibe === 'minimal_light' ? 'Pure Swiss Minimalist off-white concept' : basics?.colorVibe === 'botanical' ? 'Soothing Botanical Ecology theme' : 'Executive Professional Corporate Blue tone';
         const selStyleEn = basics?.designStyle === 'minimalist' ? 'Minimalist focus leveraging luxury typography and generous padding' : basics?.designStyle === 'cyber' ? 'Sci-Fi cyberpunk aesthetic featuring interactive Glassmorphism grids' : basics?.designStyle === 'classy' ? 'Classy Serif editorial design' : 'Bold high-contrast brutalist layout';
         const selFeaturesEn = (basics?.features || []).join(', ') || 'Standard responsive elements';
@@ -256,15 +257,14 @@ Your vision to design **${idea}** is highly promising! Based on your preferred c
 2. **Dominant Aesthetic Vibe**: We will adopt a **${selStyleEn}** to augment user satisfaction and ensure elegant modern readability.
 3. **Core Integrated Features**: The implementation will feature: **${selFeaturesEn}**.
 
-### 🛠️ Recommended Technological Stack:
-- **Frontend Architecture**: **React 19** paired with **Vite** to formulate a super lightweight frame of high responsive fidelity.
-- **Motion Design**: Integrating **Motion** to deploy immersive scroll animations and page transitions that augment retention.
-- **Backend Database**: Integrating real-time cloud data streams to authorize micro-interactions and instant email/notification updates.
+### 🎬 Suggested Production Steps:
+- **Concept & script**: define the message, audience and the right length for each platform (YouTube, Reels, event screens).
+- **Design & edit**: build the visual elements, then cut, pace, add music, effects and colour grading.
+- **Delivery**: publish-ready exports in 16:9, 9:16 and 1:1 as needed.
 
-### ⏱️ Estimated Execution Timeline:
-- **UI/UX Strategy & Prototyping Phase**: 7 to 10 Business Days.
-- **Development & Analytics Integration Phase**: 14 to 20 Business Days.
-- **SEO Tuning & Public Production Launch**: 3 Business Days.
+### ⏱️ Estimated Timeline:
+- **Preparation & design**: 2 to 4 business days.
+- **Editing & revisions**: 3 to 7 business days depending on length.
 
 *(This report is generated locally with your custom-selected basics. To unlock deeper Gemini AI powered recommendations, hook up your GEMINI_API_KEY in the app's Secrets menu.)*`;
 
@@ -292,8 +292,8 @@ Your vision to design **${idea}** is highly promising! Based on your preferred c
 
       // Set system instructions based on language
       let systemInstruction = isAr
-        ? "أنت المستشار التقني الافتراضي للمصمم ومطور المواقع المحترف 'مالك أرت (Malek Art)'. قم بتحليل فكرة المشروع المقدمة من العميل بأسلوب إبداعي، راقٍ ومقنع يبرز خبرات وجماليات أعمال مالك. تحدث بضمير المتكلم نيابة عن فريق مالك أرت أو مالك نفسه (مثال: 'أقترح عليك'، 'في مشروعنا السابق'). انصح العميل بأفضل التقنيات (Front-end, UX, Motion, Database) والإطار الزمني، واقترح المشروع الشبيه جداً من قائمة أعمال مالك السابقة واذكر سبب الشبه بشكل دقيق."
-        : "You are the smart AI Project Strategist representing the creative designer & web developer 'Malek Art'. Analyze the client's project idea with high professionalism, design-forward terms, and eloquent articulation. Speak in the first person on behalf of Malek Art (e.g., 'I recommend', 'In my previous project'). Advise them on optimal technical stacks (Front-end, Motion design, UX structure, Database solutions) and timelines. Select the most relevant project from Malek's collection and explain why it provides the perfect benchmark.";
+        ? "أنت المستشار الإبداعي الافتراضي لمالك، مصمم الجرافيك والمونتير. حلّل فكرة العميل بأسلوب إبداعي وواضح، وتحدث بضمير المتكلم نيابة عن مالك (مثال: 'أقترح عليك'). انصح العميل بأسلوب التصميم أو الفيديو المناسب (الفكرة، الإيقاع، الموسيقى، الموشن، المقاسات لكل منصة) والإطار الزمني، واقترح أقرب عمل من قائمة أعمال مالك واذكر سبب الشبه. لا تذكر عملاء أو أرقاماً غير موجودة في القائمة."
+        : "You are the creative advisor for Malek, a graphic designer and video editor. Analyse the client's idea clearly and creatively, speaking in the first person on Malek's behalf (e.g., 'I recommend'). Advise on the right design or video approach (concept, pacing, music, motion, formats per platform) and a timeline. Pick the closest work from Malek's portfolio and explain why. Never mention clients or numbers that are not in the list.";
 
       const customPersona = isAr ? aiCustomPromptAr : aiCustomPromptEn;
       if (customPersona && customPersona.trim()) {
@@ -316,8 +316,8 @@ ${formattedProjects}
 
 Provide your response in Markdown layout. Integrate their selected design basics (Project Type, Colors, Design Style, Features) harmoniously into your suggestions. Include:
 1. Initial Encouragement & Analytical breakdown (What makes this project exciting).
-2. Malek's Suggested Technological Stack & Aesthetics (referencing themes, motion, or custom responsive design).
-3. Estimated Strategic Timeline (broken down into UI/UX Design and Frontend Development).
+2. Malek's suggested creative approach (visual style, pacing, music, motion, formats per platform).
+3. Estimated timeline (broken down into preparation/design and editing/revisions).
 4. Direct Reference matching: Identify ONLY ONE project from the list above that matches best, and write a specific paragraph explaining why this project is the perfect benchmark. At the very end of your response, output a single line with the matched project ID like this: MATCHED_PROJECT_ID: [id_number] (Replace [id_number] with the exact matching ID from the list, e.g. MATCHED_PROJECT_ID: 3).
 `;
 

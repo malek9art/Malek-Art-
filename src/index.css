@@ -454,6 +454,21 @@ html[dir="ltr"] .ml-caps { text-transform: uppercase; }
 html[dir="ltr"] .ml-tight { letter-spacing: -0.035em; }
 html[dir="ltr"] .ml-wide { letter-spacing: 0.14em; }
 
+/* ── Arabic typography ──
+   Arabic letters come from the admin-selected Arabic font (Thmanyah), Latin
+   words and digits from the Latin faces, so mixed lines stay consistent.
+   - No tracking: any letter-spacing pulls joined Arabic letters apart.
+   - No synthetic bold: Thmanyah ships 400/500/700; a faux 800/900 smears the
+     strokes, so heavier utilities resolve to the real Bold.
+   - Slightly taller lines for Arabic ascenders, descenders and marks. */
+html[dir="rtl"] body { letter-spacing: 0; line-height: 1.75; }
+html[dir="rtl"] { font-synthesis-weight: none; font-synthesis: style; }
+html[dir="rtl"] .font-black,
+html[dir="rtl"] .font-extrabold { font-weight: 700; }
+html[dir="rtl"] .font-light { font-weight: 400; }
+html[dir="rtl"] p { text-wrap: pretty; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { text-wrap: balance; }
+
 /* Outlined display text for the marquee */
 .ml-outline {
   color: transparent;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
 import Navbar from './components/Navbar';
@@ -50,6 +50,12 @@ import { Project, Service, Skill, ContactMessage, SiteConfig, ClientReview, Cust
 
 import { useAuth } from './auth/authContext';
 
+function isAdminLocation() {
+  if (typeof window === 'undefined') return false;
+  const { pathname, hash } = window.location;
+  return /\/admin\/?(index\.html)?$/i.test(pathname) || /^#\/?admin\/?$/i.test(hash);
+}
+
 export default function App() {
   const { isAuthenticated } = useAuth();
   const [lang, setLang] = useState<'ar' | 'en'>(() => {
@@ -58,7 +64,27 @@ export default function App() {
   });
 
   const [activeTab, setActiveTab] = useState<string>('home');
-  const [isAdminMode, setIsAdminMode] = useState<boolean>(false);
+  // The CMS is not linked from the public site: it opens only at <site>/admin
+  // (or <site>/#admin), and leaving it returns to the site root.
+  const [isAdminMode, setIsAdminModeState] = useState<boolean>(isAdminLocation);
+  const setIsAdminMode = useCallback((mode: boolean) => {
+    setIsAdminModeState(mode);
+    if (mode === isAdminLocation()) return;
+    const root = window.location.pathname.replace(/admin\/?(index\.html)?$/i, '');
+    const url = mode ? `${root.replace(/\/?$/, '/')}admin` : root || '/';
+    try {
+      window.history.pushState(null, '', url + (mode ? '' : window.location.search));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    const sync = () => setIsAdminModeState(isAdminLocation());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(false);
 
   useEffect(() => {

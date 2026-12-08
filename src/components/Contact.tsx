@@ -18,7 +18,7 @@ interface ContactProps {
 export default function Contact({ currentLang, onNewMessage, t, config }: ContactProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('ui');
+  const [subject, setSubject] = useState('video');
   const [message, setMessage] = useState('');
   
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
@@ -40,11 +40,13 @@ export default function Contact({ currentLang, onNewMessage, t, config }: Contac
     // Simulate sending network latency
     setTimeout(() => {
       const subjectMap: Record<string, string> = {
-        ui: currentLang === 'ar' ? "تصميم واجهة مستخدم UI/UX" : "UI/UX Interface Design",
-        dev: currentLang === 'ar' ? "تطوير موقع ويب" : "Web Development",
-        branding: currentLang === 'ar' ? "هوية بصرية كاملة" : "Complete Branding",
-        consult: currentLang === 'ar' ? "استشارة رقمية" : "Digital Consultation",
-        other: currentLang === 'ar' ? "موضوع آخر" : "Other Conversation"
+        video: currentLang === 'ar' ? "مونتاج فيديو" : "Video Editing",
+        event: currentLang === 'ar' ? "تغطية ومونتاج فعالية" : "Event Coverage & Editing",
+        promo: currentLang === 'ar' ? "برومو أو إعلان" : "Promo / Commercial",
+        motion: currentLang === 'ar' ? "موشن جرافيك" : "Motion Graphics",
+        branding: currentLang === 'ar' ? "هوية بصرية وشعار" : "Brand Identity & Logo",
+        social: currentLang === 'ar' ? "تصاميم سوشيال ميديا" : "Social Media Design",
+        other: currentLang === 'ar' ? "موضوع آخر" : "Other"
       };
 
       const newMsg: ContactMessage = {
@@ -68,7 +70,7 @@ export default function Contact({ currentLang, onNewMessage, t, config }: Contac
       // Flush form inputs
       setName('');
       setEmail('');
-      setSubject('ui');
+      setSubject('video');
       setMessage('');
       setStatus('success');
 
@@ -242,10 +244,12 @@ export default function Contact({ currentLang, onNewMessage, t, config }: Contac
               <div>
                 <label htmlFor="contact-subject" className={label}>{t.contactSubject}</label>
                 <select id="contact-subject" value={subject} onChange={(e) => setSubject(e.target.value)} className={`${field} cursor-pointer [&>option]:bg-ml-bg-2 [&>option]:text-ml-fg`}>
-                  <option value="ui">{t.contactSubjectUi}</option>
-                  <option value="dev">{t.contactSubjectDev}</option>
+                  <option value="video">{t.contactSubjectVideo}</option>
+                  <option value="event">{t.contactSubjectEvent}</option>
+                  <option value="promo">{t.contactSubjectPromo}</option>
+                  <option value="motion">{t.contactSubjectMotion}</option>
                   <option value="branding">{t.contactSubjectBranding}</option>
-                  <option value="consult">{t.contactSubjectConsult}</option>
+                  <option value="social">{t.contactSubjectSocial}</option>
                   <option value="other">{t.contactSubjectOther}</option>
                 </select>
               </div>

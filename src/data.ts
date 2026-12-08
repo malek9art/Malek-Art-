@@ -1,3 +1,4 @@
+import { DESIGNER_CONFIG_TEXT, DESIGNER_SERVICES, DESIGNER_SKILLS } from './designerContent';
 import { Project, Service, Skill, Stat, Testimonial, SiteConfig } from './types';
 
 export const DEFAULT_PROJECTS: Project[] = [
@@ -273,143 +274,9 @@ export const DEFAULT_PROJECTS: Project[] = [
   }
 ];
 
-export const DEFAULT_SERVICES: Service[] = [
-  {
-    id: "s1",
-    titleAr: "تصميم واجهات المستخدم (UI Design)",
-    titleEn: "UI Design Systems",
-    descriptionAr: "تصميم واجهات فريدة، جذابة وسهلة الاستخدام بأسلوب بصري حديث يعكس رقي علامتك التجارية ويعزز انخراط عملائك.",
-    descriptionEn: "Crafting beautiful, modern visual interfaces that maximize brand character, elevate digital charm, and hook your potential audience.",
-    icon: "Layout",
-    categoryAr: "تصميم",
-    categoryEn: "Design",
-    featuresAr: ["تصميم واجهات متجاوبة لجميع الأجهزة", "أنظمة تصميم موحدة (Design Systems)", "نماذج أولية تفاعلية عالية الدقة", "تأثيرات حركية Micro-animations", "تصميم بأسلوب Glassmorphism و Neubrutalism", "ملفات Figma/XD جاهزة للتسليم"],
-    featuresEn: ["Responsive interfaces for all devices", "Unified design systems", "High-fidelity interactive prototypes", "Micro-animations & motion design", "Glassmorphism & Neubrutalism styles", "Production-ready Figma/XD deliverables"],
-    technologies: ["Figma", "Adobe XD", "Sketch", "Framer", "Lottie", "Storybook"],
-    pricingTier: "standard",
-    deliveryTimeAr: "2-4 أسابيع",
-    deliveryTimeEn: "2-4 weeks",
-    stats: { projectsCompleted: "35+", satisfactionRate: "98%", avgDeliveryDays: "18" },
-    accentColor: "#6366f1",
-    isPopular: true,
-    processAr: ["تحليل المتطلبات وأبحاث المستخدمين", "Wireframe وتخطيط الهيكلية", "تصميم عالي الدقة مع تأثيرات حركية", "اختبار قابلية الاستخدام وتسليم الملفات"],
-    processEn: ["Requirements analysis & user research", "Wireframe & information architecture", "High-fidelity design with animations", "Usability testing & file delivery"]
-  },
-  {
-    id: "s2",
-    titleAr: "تجربة المستخدم المتطورة (UX Design)",
-    titleEn: "UX Research & Design",
-    descriptionAr: "دراسة سلوكيات المستخدمين وتطوير هيكلية وايرفريم ممتازة واختبار سيناريوهات الاستخدام لضمان أقصى درجات السهولة والفاعلية.",
-    descriptionEn: "Researching client behaviors, formulating high-tier wireframes, and testing interactions to achieve organic, highly-logical user flows.",
-    icon: "Layers",
-    categoryAr: "أبحاث",
-    categoryEn: "Research",
-    featuresAr: ["أبحاث سلوك المستخدمين المعمقة", "اختبارات قابلية الاستخدام A/B Testing", "خرائط رحلة المستخدم (User Journey Maps)", "نماذج أولية Wireframe تفاعلية", "تحليل المنافسين وسوق المستهدفين", "تقارير UX مفصلة مع توصيات"],
-    featuresEn: ["In-depth user behavior research", "A/B usability testing", "User journey mapping", "Interactive wireframe prototypes", "Competitor & market analysis", "Detailed UX reports with recommendations"],
-    technologies: ["Maze", "Hotjar", "UserTesting", "Optimal Workshop", "FigJam", "Notion"],
-    pricingTier: "premium",
-    deliveryTimeAr: "3-5 أسابيع",
-    deliveryTimeEn: "3-5 weeks",
-    stats: { projectsCompleted: "25+", satisfactionRate: "97%", avgDeliveryDays: "25" },
-    accentColor: "#8b5cf6",
-    isPopular: false,
-    processAr: ["مقابلات المستخدمين وجمع البيانات", "تحليل السلوكيات وبناء Personas", "تصميم Wireframes و User Flows", "اختبار النماذج وتقديم التوصيات"],
-    processEn: ["User interviews & data collection", "Behavior analysis & persona building", "Wireframe & user flow design", "Prototype testing & recommendations"]
-  },
-  {
-    id: "s3",
-    titleAr: "تطوير الواجهات الأمامية (Front-end)",
-    titleEn: "Frontend Engineering",
-    descriptionAr: "تحويل التصاميم الخيالية إلى أكواد برمجية حقيقية، نظيفة، فائقة السرعة ومتجاوبة تماماً مع مختلف الشاشات والأجهزة بفعالية.",
-    descriptionEn: "Converting complex responsive sketches into production-ready, clean, lightweight code that scales natively on any active screen sizes.",
-    icon: "Code",
-    categoryAr: "تطوير",
-    categoryEn: "Development",
-    featuresAr: ["تطوير بمكتبات React / Next.js / Vue", "تصميم متجاوب 100% لجميع الأجهزة", "تحسين الأداء والسرعة (98%+ PageSpeed)", "تكامل مع APIs وأنظمة الدفع", "تحسين محركات البحث SEO المتقدم", "دعم كامل لـ RTL واللغة العربية"],
-    featuresEn: ["React / Next.js / Vue development", "100% responsive across all devices", "Performance optimization (98%+ PageSpeed)", "API & payment system integration", "Advanced SEO optimization", "Full RTL & Arabic language support"],
-    technologies: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Vite", "Node.js"],
-    pricingTier: "premium",
-    deliveryTimeAr: "3-8 أسابيع",
-    deliveryTimeEn: "3-8 weeks",
-    stats: { projectsCompleted: "40+", satisfactionRate: "99%", avgDeliveryDays: "30" },
-    accentColor: "#1C99ED",
-    isPopular: true,
-    processAr: ["مراجعة التصميم和技术 المتطلبات", "هيكلة المشروع وبناء المكونات", "تكامل APIs وأنظمة الدفع", "اختبار الأداء والتسليم النهائي"],
-    processEn: ["Design review & technical requirements", "Project architecture & component building", "API & payment system integration", "Performance testing & final delivery"]
-  },
-  {
-    id: "s4",
-    titleAr: "الاستشارات والرؤى الرقمية",
-    titleEn: "Digital Strategy Consulting",
-    descriptionAr: "تقديم تحليلات معمقة لمشروعك الرقمي قبل البدء فيه أو لتحديثه، لضمان تبني أحدث صيحات التصميم والتطوير العالمية بنجاح.",
-    descriptionEn: "Providing complete strategic advice and modern usability audits to elevate your digital presence and optimize development budgets.",
-    icon: "Sparkles",
-    categoryAr: "استشارات",
-    categoryEn: "Consulting",
-    featuresAr: ["تحليل شامل للموقع/التطبيق الحالي", "تقرير usability مفصل مع توصيات", "استراتيجية تحول رقمي متكاملة", "اختيار التقنيات والأدوات المناسبة", "خطة تطوير مرحلية واقعية", "استشارة معمارية المعلومات"],
-    featuresEn: ["Comprehensive website/app audit", "Detailed usability report with recommendations", "Complete digital transformation strategy", "Technology & tool selection guidance", "Realistic phased development plan", "Information architecture consulting"],
-    technologies: ["Google Analytics", "Lighthouse", "SEMrush", "Miro", "Notion", "Jira"],
-    pricingTier: "standard",
-    deliveryTimeAr: "1-2 أسبوع",
-    deliveryTimeEn: "1-2 weeks",
-    stats: { projectsCompleted: "20+", satisfactionRate: "100%", avgDeliveryDays: "8" },
-    accentColor: "#f59e0b",
-    isPopular: false,
-    processAr: ["اجتماع تعريفي وفهم الأهداف", "تحليل الوضع الحالي والمنافسين", "إعداد التقرير الاستراتيجي", "جلسة عرض النتائج والتوصيات"],
-    processEn: ["Discovery meeting & goal alignment", "Current state & competitor analysis", "Strategic report preparation", "Results presentation & recommendations"]
-  },
-  {
-    id: "s5",
-    titleAr: "التصميم الجرافيكي والهوية البصرية",
-    titleEn: "Brand Identity & Graphic Design",
-    descriptionAr: "تصميم الهويات البصرية، الشعارات، والمطبوعات الاحترافية بلمسة فنية مميزة تعزز حضور علامتك التجارية في السوق.",
-    descriptionEn: "Designing corporate visual identities, masterfully crafted logos, and marketing materials that capture your audience.",
-    icon: "Palette",
-    categoryAr: "تصميم",
-    categoryEn: "Design",
-    featuresAr: ["تصميم شعارات احترافية متعددة الصيغ", "دليل العلامة التجارية الشامل", "تصميم المطبوعات (كروت، أوراق، أغلفة)", "قوالب سوشيال ميديا جاهزة", "موكيب عرض المنتجات", "حقيبة العلامة التجارية الكاملة"],
-    featuresEn: ["Professional logo design in multiple formats", "Comprehensive brand guideline", "Print design (cards, letterheads, covers)", "Ready-to-use social media templates", "Product mockup presentations", "Complete brand identity kit"],
-    technologies: ["Adobe Illustrator", "Photoshop", "InDesign", "After Effects", "Canva Pro", "Blender"],
-    pricingTier: "standard",
-    deliveryTimeAr: "1-3 أسابيع",
-    deliveryTimeEn: "1-3 weeks",
-    stats: { projectsCompleted: "30+", satisfactionRate: "98%", avgDeliveryDays: "12" },
-    accentColor: "#ec4899",
-    isPopular: false,
-    processAr: ["جلسة تعريفية لفهم الرؤية", "تصميم مسودات أولية للشعار", "تطوير الهوية البصرية الكاملة", "تسليم الحقيبة والدليل"],
-    processEn: ["Discovery session to understand vision", "Initial logo concepts & drafts", "Complete visual identity development", "Brand kit & guideline delivery"]
-  },
-  {
-    id: "s6",
-    titleAr: "تطوير الأنظمة والتطبيقات المتكاملة",
-    titleEn: "Full-Stack System Development",
-    descriptionAr: "بناء أنظمة وتطبيقات ويب متكاملة من الصفر تشمل الواجهة الأمامية والخلفية وقواعد البيانات مع حماية متقدمة وأداء فائق.",
-    descriptionEn: "Building end-to-end web systems and applications from scratch, including frontend, backend, databases, with advanced security and high performance.",
-    icon: "Server",
-    categoryAr: "تطوير",
-    categoryEn: "Development",
-    featuresAr: ["تطوير Full Stack متكامل", "قواعد بيانات PostgreSQL / MongoDB", "أنظمة مصادقة وحماية متقدمة", "تكامل خدمات الذكاء الاصطناعي", "نشر على Cloud (AWS / Vercel / Firebase)", "صيانة ودعم فني مستمر"],
-    featuresEn: ["Full Stack end-to-end development", "PostgreSQL / MongoDB databases", "Advanced authentication & security", "AI service integration", "Cloud deployment (AWS / Vercel / Firebase)", "Ongoing maintenance & support"],
-    technologies: ["React", "Node.js", "Python", "PostgreSQL", "Firebase", "Docker", "AWS"],
-    pricingTier: "enterprise",
-    deliveryTimeAr: "4-12 أسبوع",
-    deliveryTimeEn: "4-12 weeks",
-    stats: { projectsCompleted: "15+", satisfactionRate: "100%", avgDeliveryDays: "45" },
-    accentColor: "#10b981",
-    isPopular: true,
-    processAr: ["تحليل المتطلبات التقنية والمالية", "تصميم هيكلية النظام وقواعد البيانات", "تطوير تكراري مع مراجعات دورية", "اختبار شامل والنشر والإطلاق"],
-    processEn: ["Technical & financial requirements analysis", "System architecture & database design", "Iterative development with regular reviews", "Comprehensive testing, deployment & launch"]
-  }
-];
+export const DEFAULT_SERVICES: Service[] = DESIGNER_SERVICES;
 
-export const DEFAULT_SKILLS: Skill[] = [
-  { id: "sk1", nameAr: "تصميم واجهات الويب والـ UI", nameEn: "Web & UI Design", percentage: 95, categoryAr: "التصميم", categoryEn: "Design" },
-  { id: "sk2", nameAr: "أبحاث تجربة المستخدم والـ UX", nameEn: "UX Research & Prototyping", percentage: 90, categoryAr: "التصميم", categoryEn: "Design" },
-  { id: "sk3", nameAr: "تطوير الواجهات (React / Vite)", nameEn: "Front-end (React / Vite)", percentage: 88, categoryAr: "التطوير", categoryEn: "Development" },
-  { id: "sk4", nameAr: "تنسيق وتخطيط المكونات Tailwind", nameEn: "Tailwind CSS Layouts", percentage: 96, categoryAr: "التطوير", categoryEn: "Development" },
-  { id: "sk5", nameAr: "متحركات الحركة والـ Framer / Motion", nameEn: "Micro-animations & Motion", percentage: 85, categoryAr: "التصميم", categoryEn: "Design" },
-  { id: "sk6", nameAr: "تصميم وإخراج الهويات التجارية", nameEn: "Brand Architecture & Identity", percentage: 80, categoryAr: "العلامات التجارية", categoryEn: "Branding" }
-];
+export const DEFAULT_SKILLS: Skill[] = DESIGNER_SKILLS;
 
 export const DEFAULT_STATS: Stat[] = [
   { id: "st1", value: "+50", labelAr: "مشروع مكتمل", labelEn: "Completed Projects" },
@@ -487,10 +354,11 @@ export const DEFAULT_CONFIG: SiteConfig = {
   resumeLocation: "الرياض، المملكة العربية السعودية / Riyadh, KSA",
   resumeSummaryAr: "مصمم ومطور تفاعلي شغوف، ذو خبرة تفوق الخمس سنوات في تحويل الأفكار الإبداعية إلى منتجات رقمية فريدة تدمج بين جمال التصميم وقوة الأداء التقني واستهداف تجارب مستخدم حرة.",
   resumeSummaryEn: "Highly passionate UI/UX Designer & Web Developer with 5+ years of active experience bringing creative visual ideas to life through robust frontend architectures and sleek design specs.",
-  resumeExperienceAr: "• مصمم واجهات رائد - استوديو مالك لوجيك الرياض (2023 - الآن): قيادة تصميم واجهات المستخدم لأكثر من 30 تطبيقاً رقمياً استثنائياً وتصميم أنظمة تصميم موحدة.\n• مطور واجهات ويب - منصات إبداعية رقمية (2021 - 2023): بناء وتطوير منصات ويب متجاوبة وتفاعلية لعملاء في الشرق الأوسط باستخدام React وTailwind.\n• مصمم مستقل ومستشار للشركات الناشئة والمصانع الرقمية (2019 - 2021)",
-  resumeExperienceEn: "• Lead UI/UX Designer - Malek Logic Studio Riyadh (2023 - Present): Leading design files for 30+ innovative software solutions and configuring highly interactive design systems.\n• Frontend Engineer - Creative Digital Platforms (2021 - 2023): Developing lightweight responsive web apps using modern React, Tailwind, and high-DPI assets.\n• Freelance Interaction Designer & Startup Consultant (2019 - 2021)",
-  resumeEducationAr: "• بكالوريوس في علوم الحاسوب وتقنيات الويب\n• شهادة متخصصة معتمدة في هندسة تجربة المستخدم وتفاعل الإنسان مع الحاسوب",
-  resumeEducationEn: "• Bachelor's Degree in Computer Science & Web Technologies\n• Advanced Professional Certification in UX Architecture & Human-Computer Interaction"
+  resumeExperienceAr: "",
+  resumeExperienceEn: "",
+  resumeEducationAr: "",
+  resumeEducationEn: "",
+  ...DESIGNER_CONFIG_TEXT
 };
 
 export const TRANSLATIONS = {
@@ -506,33 +374,33 @@ export const TRANSLATIONS = {
     
     heroTitlePrefix: "مرحباً في عالم",
     heroTitleName: "مالك لوجيك | Malek Logic",
-    heroAccentTitle: "مصمم ومطور واجهات ويب",
+    heroAccentTitle: "مصمم جرافيك ومونتير",
     heroCtaWork: "شاهد أعمالي",
     heroCtaContact: "تواصل مباشر",
     
     statsSecTitle: "نجاح بالأرقام",
     
     aboutSecTitle: "من أكون؟",
-    aboutSubtitle: "قصص نجاح نرويها بالإبداع والتفوق التقني",
+    aboutSubtitle: "تصميم يُرى ومونتاج يُحَس",
     aboutYears: "سنوات خبرة متواصلة",
     aboutSkillsTitle: "ترسانة المهارات الإبداعية",
     downloadCv: "تحميل السيرة الذاتية",
     
     servicesSecTitle: "الخدمات الإبداعية",
-    servicesSubtitle: "كيف يمكنني مساعدة مشروعك على الريادة الرقمية؟",
+    servicesSubtitle: "من الفكرة إلى التصميم والفيديو الجاهز للنشر",
     
-    portfolioSecTitle: "معرض المنتجات",
-    portfolioSubtitle: "استكشف مجموعتنا من الأنظمة والتطبيقات والمنصات الرقمية المتكاملة المصممة بأعلى معايير الجودة والأداء",
-    filterAll: "سائر الأعمال",
+    portfolioSecTitle: "تصاميم وفيديوهات",
+    portfolioSubtitle: "مختارات من أعمال التصميم الجرافيكي والمونتاج: فعاليات، برومو، إعلانات وريلز",
+    filterAll: "كل الأعمال",
     viewProject: "تفاصيل العمل",
-    visitLive: "زيارت الموقع",
+    visitLive: "فتح رابط العمل",
     projectCategory: "التصنيف:",
     projectDate: "التاريخ:",
     closeBtn: "إغلاق",
     
     aiSecTitle: "مستشار التخطيط الذكي (AI)",
     aiSubtitle: "اكتب فكرة مشروعك، وسيقوم الذكاء الاصطناعي بتحليلها واقتراح كيفية تنفيذه مع عرض المشاريع المشابهة لك من أعمال مالك",
-    aiPlaceholder: "مثال: أريد إنشاء تطبيق لإدارة المطاعم بواجهات فاخرة وتصميم داكن وحركات أنيقة...",
+    aiPlaceholder: "مثال: أحتاج فيديو برومو لافتتاح مطعم مدته دقيقة، مع تصاميم إعلانية للسوشيال ميديا...",
     aiBudgetText: "مستوى الميزانية التقريبي:",
     aiBudgetLow: "محدودة (أقل من $2000)",
     aiBudgetMid: "متوسطة ($2000 - $5000)",
@@ -545,19 +413,21 @@ export const TRANSLATIONS = {
     aiNoInput: "الرجاء كتابة فكرة مشروعك للحصول على الاستشارة الفورية.",
     
     contactSecTitle: "لنصنع عملاً استثنائياً معاً",
-    contactSubtitle: "هل لديك فكرة مشروع أو ترغب باستشارة مجانية؟ بادر بالتواصل وسأرد عليك خلال 24 ساعة.",
+    contactSubtitle: "عندك فعالية تحتاج تغطية، أو برومو، أو هوية بصرية؟ أرسل لي التفاصيل وأرد عليك في أقرب وقت.",
     contactName: "الاسم الكريم",
     contactEmail: "بريدك الإلكتروني",
     contactSubject: "موضوع الرسالة",
-    contactSubjectUi: "طلب تصميم واجهات UI/UX",
-    contactSubjectDev: "تطوير موقع أو تطبيق ويب",
-    contactSubjectBranding: "بناء هوية بصرية بالكامل",
-    contactSubjectConsult: "استشارة رقمية وتقنية",
+    contactSubjectVideo: "مونتاج فيديو",
+    contactSubjectEvent: "تغطية ومونتاج فعالية",
+    contactSubjectPromo: "برومو أو إعلان",
+    contactSubjectMotion: "موشن جرافيك",
+    contactSubjectBranding: "هوية بصرية وشعار",
+    contactSubjectSocial: "تصاميم سوشيال ميديا",
     contactSubjectOther: "أمر آخر",
     contactMessage: "تفاصيل رسالتك أو فكرتك",
     contactSubmitBtn: "إرسال رسالتك الآن",
-    contactSending: "جاري إرسال الرسالة السلكية...",
-    contactSuccess: "شكراً لتواصلك الفاخر! تم استلام رسالتك بنجاح وسأقوم بالتواصل معك في أقرب فرصة.",
+    contactSending: "جاري الإرسال...",
+    contactSuccess: "شكراً لتواصلك! وصلتني رسالتك وسأرد عليك في أقرب فرصة.",
     contactError: "حدث خطأ ما، يرجى ملء الحقول المطلوبة والتأكد من بريدك الإلكتروني.",
     socialLinksTitle: "تابعنا على وسائل التواصل الاجتماعي",
     
@@ -611,7 +481,7 @@ export const TRANSLATIONS = {
     adminMsgDate: "تاريخ الاستلام:",
     adminDeleteMsg: "حذف الرسالة",
     
-    footerRights: "جميع الحقوق محفوظة. تم تصميمه بكل شغف وإبداع بواسطة مالك لوجيك © 2026",
+    footerRights: "جميع الحقوق محفوظة © مالك لوجيك 2026",
     footerRightsEn: "All Rights Reserved. Handcrafted with passion & code by Malek Logic © 2026"
   },
   en: {
@@ -626,33 +496,33 @@ export const TRANSLATIONS = {
     
     heroTitlePrefix: "Welcome to the world of",
     heroTitleName: "Malek Logic",
-    heroAccentTitle: "UI/UX Designer & Web Developer",
+    heroAccentTitle: "Graphic Designer & Video Editor",
     heroCtaWork: "View Portfolio",
     heroCtaContact: "Get in Touch",
     
     statsSecTitle: "Success in Numbers",
     
     aboutSecTitle: "Who Is Malek?",
-    aboutSubtitle: "Fusing Design Aesthetics with Pure Engineering Craft",
+    aboutSubtitle: "Design you can see, edits you can feel",
     aboutYears: "Years Active Experience",
     aboutSkillsTitle: "Creative Skill Armory",
     downloadCv: "Download Resume",
     
     servicesSecTitle: "My Services",
-    servicesSubtitle: "Elevating your brand visual and digital business capabilities",
+    servicesSubtitle: "From idea to designs and videos ready to publish",
     
-    portfolioSecTitle: "Selected Projects",
-    portfolioSubtitle: "A curated workspace exhibiting stellar frontend apps and interface systems",
+    portfolioSecTitle: "Design & Video",
+    portfolioSubtitle: "Selected graphic design and video work: events, promos, commercials and reels",
     filterAll: "All Works",
     viewProject: "Project Details",
-    visitLive: "Visit Website",
+    visitLive: "Open project link",
     projectCategory: "Category:",
     projectDate: "Date:",
     closeBtn: "Close",
     
     aiSecTitle: "Intelligent Project Advisor (AI)",
     aiSubtitle: "Submit your core business concept. Our custom AI will suggest execution guidelines, modern technical stacks, and map it directly to related works of Malek.",
-    aiPlaceholder: "Example: I want a sleek dashboard for real-estate listing that uses futuristic dark UI, smooth glass transitions, and works blazing fast...",
+    aiPlaceholder: "Example: I need a one-minute promo for a restaurant opening, plus social media ad designs...",
     aiBudgetText: "Estimated Project Budget:",
     aiBudgetLow: "Entry-Level (Under $2000)",
     aiBudgetMid: "Growth ($2000 - $5000)",
@@ -664,20 +534,22 @@ export const TRANSLATIONS = {
     aiApproachHeader: "Malek's Recommended Strategy & Stack:",
     aiNoInput: "Please write down your product idea to start AI consultation mapping.",
     
-    contactSecTitle: "Let's Craft Something Stellar",
-    contactSubtitle: "Possess an inspiring idea or need structured technical consultation? Message me and let's get rolling immediately.",
+    contactSecTitle: "Let's make something worth watching",
+    contactSubtitle: "Have an event to cover, a promo to cut or a brand to build? Send me the details and I'll get back to you soon.",
     contactName: "Your Full Name",
     contactEmail: "Email Address",
     contactSubject: "Message Subject",
-    contactSubjectUi: "UI/UX Interface Design",
-    contactSubjectDev: "Web Development Request",
-    contactSubjectBranding: "Brand Identity Architecture",
-    contactSubjectConsult: "Digital Audit & Consulting",
+    contactSubjectVideo: "Video Editing",
+    contactSubjectEvent: "Event Coverage & Editing",
+    contactSubjectPromo: "Promo / Commercial",
+    contactSubjectMotion: "Motion Graphics",
+    contactSubjectBranding: "Brand Identity & Logo",
+    contactSubjectSocial: "Social Media Design",
     contactSubjectOther: "Other Topic",
     contactMessage: "Tell me about your vision/project context",
-    contactSubmitBtn: "Deploy Message Into Orbit",
-    contactSending: "Broadcasting message across arrays...",
-    contactSuccess: "Message acquired successfully! I will reach out to you within the next 24 hours.",
+    contactSubmitBtn: "Send message",
+    contactSending: "Sending...",
+    contactSuccess: "Thanks! Your message arrived and I'll get back to you soon.",
     contactError: "Please fulfill all required fields and confirm your email format.",
     socialLinksTitle: "Follow Us on Social Media",
     
@@ -731,7 +603,7 @@ export const TRANSLATIONS = {
     adminMsgDate: "Composed At:",
     adminDeleteMsg: "Purge Node",
     
-    footerRights: "All Rights Reserved. Handcrafted with passion & code by Malek Logic © 2026",
+    footerRights: "All Rights Reserved © Malek Logic 2026",
     footerRightsEn: "All Rights Reserved. Handcrafted with passion & code by Malek Logic © 2026"
   }
 };

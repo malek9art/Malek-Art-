@@ -336,14 +336,16 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                             <div key={skill.id}>
                               <div className="flex justify-between items-center text-[11px] mb-1 font-semibold">
                                 <span className="text-slate-700">{isRtl ? skill.nameAr : skill.nameEn}</span>
-                                <span className="text-brand-hover font-mono text-[10px]">{skill.percentage}%</span>
+                                {skill.percentage > 0 && <span className="text-brand-hover font-mono text-[10px]">{skill.percentage}%</span>}
                               </div>
-                              <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-brand-hover rounded-full"
-                                  style={{ width: `${skill.percentage}%` }}
-                                ></div>
-                              </div>
+                              {skill.percentage > 0 && (
+                                <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-brand-hover rounded-full"
+                                    style={{ width: `${skill.percentage}%` }}
+                                  ></div>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -443,7 +445,7 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                         <div key={catName} className="text-xs text-slate-800 flex flex-wrap gap-1 leading-relaxed">
                           <strong className="text-slate-900">{catName}:</strong>
                           <span>
-                            {skList.map(s => `${isRtl ? s.nameAr : s.nameEn} (${s.percentage}%)`).join(', ')}
+                            {skList.map(s => `${isRtl ? s.nameAr : s.nameEn}${s.percentage > 0 ? ` (${s.percentage}%)` : ''}`).join(isRtl ? '، ' : ', ')}
                           </span>
                         </div>
                       ))}
