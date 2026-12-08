@@ -1,15 +1,22 @@
-import React, { useState, useEffect, SetStateAction } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Github, Linkedin, X as XIcon, ArrowUp } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import Showcase from './components/Showcase';
 import About from './components/About';
 import Services from './components/Services';
 import Portfolio from './components/Portfolio';
+import Skills from './components/Skills';
 import AIMatchmaker from './components/AIMatchmaker';
 import Contact from './components/Contact';
 import TestimonialsSpace from './components/TestimonialsSpace';
-import AdminPanel from './components/AdminPanel';
+import { FitText } from './components/ui/motion';
+import { scrollToSection } from './components/ui/primitives';
+
+// The CMS panel is only needed by the site owner: load it on demand so
+// visitors don't download it with the public portfolio.
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
 
 import {
   getProjectsDB, saveProjectDB, deleteProjectDB,
@@ -29,19 +36,21 @@ import {
   subscribeCustomFont
 } from './lib/dbService';
 import { applyFont, injectCustomFontFaces, CUSTOM_FONT_ID } from './lib/fonts';
+import { isDemoProject, isDemoReview, withoutDemoConfig, publicServices, publicSkills } from './lib/demoContent';
 
 import {
-  DEFAULT_PROJECTS,
-  DEFAULT_SERVICES,
-  DEFAULT_SKILLS,
-  DEFAULT_STATS,
-  DEFAULT_TESTIMONIALS,
   DEFAULT_CONFIG,
   TRANSLATIONS,
 } from './data';
 import { Project, Service, Skill, ContactMessage, SiteConfig, ClientReview, CustomFontData } from './types';
 
 import { useAuth } from './auth/authContext';
+
+function isAdminLocation() {
+  if (typeof window === 'undefined') return false;
+  const { pathname, hash } = window.location;
+  return /\/admin\/?(index\.html)?$/i.test(pathname) || /^#\/?admin\/?$/i.test(hash);
+}
 
 export default function App() {
   const { isAuthenticated } = useAuth();
@@ -51,7 +60,27 @@ export default function App() {
   });
 
   const [activeTab, setActiveTab] = useState<string>('home');
-  const [isAdminMode, setIsAdminMode] = useState<boolean>(false);
+  // The CMS is not linked from the public site: it opens only at <site>/admin
+  // (or <site>/#admin), and leaving it returns to the site root.
+  const [isAdminMode, setIsAdminModeState] = useState<boolean>(isAdminLocation);
+  const setIsAdminMode = useCallback((mode: boolean) => {
+    setIsAdminModeState(mode);
+    if (mode === isAdminLocation()) return;
+    const root = window.location.pathname.replace(/admin\/?(index\.html)?$/i, '');
+    const url = mode ? `${root.replace(/\/?$/, '/')}admin` : root || '/';
+    try {
+      window.history.pushState(null, '', url + (mode ? '' : window.location.search));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    const sync = () => setIsAdminModeState(isAdminLocation());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState<boolean>(false);
 
   useEffect(() => {
@@ -63,6 +92,14 @@ export default function App() {
   const [services, setServices] = useState<Service[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [config, setConfig] = useState<SiteConfig>(DEFAULT_CONFIG);
+  // The public page waits for the owner's real content (local cache or cloud)
+  // instead of flashing placeholder text; a slow or blocked network gives up
+  // waiting after a few seconds.
+  const [configReady, setConfigReady] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setConfigReady(true), 6000);
+    return () => window.clearTimeout(id);
+  }, []);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [reviews, setReviews] = useState<ClientReview[]>([]);
   const [customFontData, setCustomFontData] = useState<CustomFontData | null>(null);
@@ -73,55 +110,30 @@ export default function App() {
     const localProj = localStorage.getItem('malek_projects');
     if (localProj) {
       try { setProjects(JSON.parse(localProj)); } catch (e) {}
-    } else {
-      setProjects(DEFAULT_PROJECTS);
     }
 
     const localServ = localStorage.getItem('malek_services');
     if (localServ) {
       try { setServices(JSON.parse(localServ)); } catch (e) {}
-    } else {
-      setServices(DEFAULT_SERVICES);
     }
 
     const localSkills = localStorage.getItem('malek_skills');
     if (localSkills) {
       try { setSkills(JSON.parse(localSkills)); } catch (e) {}
-    } else {
-      setSkills(DEFAULT_SKILLS);
     }
 
-    const defaultReviews: ClientReview[] = [
-      {
-        id: "rev-1",
-        name: "عبد الله الغامدي - تكنو ريد",
-        rating: 5,
-        comment: "عمل رائع ومتقن للغاية من المهندس مالك! استطاع ترجمة أفكارنا وصنع لنا موقعاً بهوية ومظهر فني ترك انطباعاً مذهلاً لدى جميع شركائنا وعملائنا.",
-        date: "2026-05-18",
-        status: 'approved'
-      },
-      {
-        id: "rev-2",
-        name: "Sarah Johnson - Healthy Vitality",
-        rating: 5,
-        comment: "Outstanding professionalism in designing our mobile UI layouts. Malek operates fast, responds quickly, and brought invaluable UX feedback.",
-        date: "2026-06-02",
-        status: 'approved'
-      }
-    ];
 
     const localReviews = localStorage.getItem('malek_client_reviews');
     if (localReviews) {
       try { setReviews(JSON.parse(localReviews)); } catch (e) {}
-    } else {
-      setReviews(defaultReviews);
     }
 
     const localConf = localStorage.getItem('malek_config');
     if (localConf) {
-      try { setConfig(JSON.parse(localConf)); } catch (e) {}
-    } else {
-      setConfig(DEFAULT_CONFIG);
+      try {
+        setConfig({ ...DEFAULT_CONFIG, ...JSON.parse(localConf) });
+        setConfigReady(true);
+      } catch (e) {}
     }
 
     const localMsg = localStorage.getItem('malek_messages');
@@ -137,44 +149,8 @@ export default function App() {
       // to publish anything).
       if (!isAuthenticated) return;
       try {
-        // 1. Seed Config if missing
-        const cloudConfig = await getConfigDB();
-        if (!cloudConfig) {
-          await saveConfigDB(DEFAULT_CONFIG);
-        }
-
-        // 2. Seed Projects if missing
-        const cloudProj = await getProjectsDB();
-        if (!cloudProj || cloudProj.length === 0) {
-          for (const proj of DEFAULT_PROJECTS) {
-            await saveProjectDB(proj);
-          }
-        }
-
-        // 3. Seed Services if missing
-        const cloudServ = await getServicesDB();
-        if (!cloudServ || cloudServ.length === 0) {
-          for (const serv of DEFAULT_SERVICES) {
-            await saveServiceDB(serv);
-          }
-        }
-
-        // 4. Seed Skills if missing
-        const cloudSkills = await getSkillsDB();
-        if (!cloudSkills || cloudSkills.length === 0) {
-          for (const sk of DEFAULT_SKILLS) {
-            await saveSkillDB(sk);
-          }
-        }
-
-        // 5. Seed Reviews if missing
-        const cloudReviews = await getReviewsDB();
-        if (!cloudReviews || cloudReviews.length === 0) {
-          for (const rev of defaultReviews) {
-            await saveReviewDB(rev);
-          }
-        }
-
+        // No sample content is ever written to the database: the site shows
+        // only what the owner publishes from the admin panel.
         // 6. Seed Default Admin
         await seedDefaultAdminUser('malikalwesabi@gmail.com');
       } catch (err) {
@@ -187,7 +163,8 @@ export default function App() {
     // Set up real-time subscription listeners to sync updates instantly to all devices
     const unsubConfig = subscribeConfig((cloudConfig) => {
       if (cloudConfig) {
-        setConfig(cloudConfig);
+        setConfig({ ...DEFAULT_CONFIG, ...cloudConfig });
+        setConfigReady(true);
         localStorage.setItem('malek_config', JSON.stringify(cloudConfig));
       }
     });
@@ -424,29 +401,37 @@ export default function App() {
     applyFont({ fontFamily: config.fontFamily, customFontFamily: customName });
   }, [config.fontFamily, config.customFontFamily, customFontData]);
 
+  // Switching between the CMS panel and the portfolio starts at the top of the page.
+  useEffect(() => {
+    if (isAdminMode) window.scrollTo({ top: 0 });
+  }, [isAdminMode]);
+
   // Handle active navigation highlighting on scroll triggers
   useEffect(() => {
     if (isAdminMode) return;
 
     const sections = ['home', 'about', 'services', 'portfolio', 'matchmaker', 'contact'];
-    
+    let frame = 0;
+
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 200;
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const top = element.offsetTop;
-          const height = element.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveTab(section);
-            break;
-          }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scrollPos = window.scrollY + window.innerHeight * 0.35;
+        let current = 'home';
+        for (const section of sections) {
+          const element = document.getElementById(section);
+          if (element && element.getBoundingClientRect().top + window.scrollY <= scrollPos) current = section;
         }
-      }
+        setActiveTab(current);
+      });
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [isAdminMode]);
 
   const handleNewMessage = (msg: ContactMessage) => {
@@ -468,16 +453,56 @@ export default function App() {
   const currentTranslations = TRANSLATIONS[lang];
   const isRtl = lang === 'ar';
 
-  return (
-    <div className={`relative min-h-screen bg-[#041024] text-white selection:bg-brand-hover selection:text-white ${isRtl ? 'font-sans' : 'font-sans'}`}>
-      
-      {/* Subtle Animated Grid Pattern Overlay */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute inset-0 bg-grid-pattern animate-grid-slow opacity-30"></div>
-        <div className="absolute inset-0 bg-vignette opacity-90"></div>
-      </div>
+  // Public view: the owner's real content only (old seeded samples hidden).
+  const publicConfig = useMemo(() => withoutDemoConfig(config), [config]);
+  const publicProjects = useMemo(() => projects.filter((p) => !isDemoProject(p)), [projects]);
+  const publicReviews = useMemo(() => reviews.filter((r) => !isDemoReview(r)), [reviews]);
+  const publicServiceList = useMemo(() => publicServices(services), [services]);
+  const publicSkillList = useMemo(() => publicSkills(skills), [skills]);
 
-      {/* 1. Navbar */}
+  // Stats are CMS-managed (config.stat1..3); only the ones filled in are shown.
+  const liveStats = [
+    { id: '1', value: publicConfig.stat1Value || '', labelAr: publicConfig.stat1LabelAr || '', labelEn: publicConfig.stat1LabelEn || '' },
+    { id: '2', value: publicConfig.stat2Value || '', labelAr: publicConfig.stat2LabelAr || '', labelEn: publicConfig.stat2LabelEn || '' },
+    { id: '3', value: publicConfig.stat3Value || '', labelAr: publicConfig.stat3LabelAr || '', labelEn: publicConfig.stat3LabelEn || '' },
+  ].filter((st) => st.value.trim() && (st.labelAr.trim() || st.labelEn.trim()));
+
+  // Social links: same source priority as before (socialLinks list, else individual fields).
+  const footerSocials: { platform: string; url: string }[] =
+    publicConfig?.socialLinks && publicConfig.socialLinks.length > 0
+      ? publicConfig.socialLinks.filter((sl) => sl.url && sl.url.trim()).map((sl) => ({ platform: sl.platform, url: sl.url }))
+      : [
+          ...(publicConfig?.socialGithub ? [{ platform: 'GitHub', url: publicConfig.socialGithub }] : []),
+          ...(publicConfig?.socialLinkedin ? [{ platform: 'LinkedIn', url: publicConfig.socialLinkedin }] : []),
+          ...(publicConfig?.socialTwitter ? [{ platform: 'X', url: publicConfig.socialTwitter }] : []),
+        ];
+
+  const footerLinks = [
+    { id: 'home', label: currentTranslations.navHome },
+    { id: 'about', label: currentTranslations.navAbout },
+    { id: 'services', label: currentTranslations.navServices },
+    { id: 'portfolio', label: currentTranslations.navPortfolio },
+    { id: 'matchmaker', label: currentTranslations.navMatchmaker },
+    { id: 'contact', label: currentTranslations.navContact },
+  ];
+
+  const goTo = (secId: string) => {
+    setActiveTab(secId);
+    scrollToSection(secId);
+  };
+
+  return (
+    <div className="relative min-h-screen bg-ml-bg text-ml-fg selection:bg-ml-accent selection:text-ml-on-accent" style={{ overflowX: 'clip' }}>
+      {/* Film grain (static texture, non-interactive) */}
+      <div className="ml-grain fixed inset-0 pointer-events-none z-[70]" aria-hidden="true" />
+
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[80] focus:rounded-full focus:bg-ml-fg focus:text-ml-bg focus:px-4 focus:py-2 focus:text-sm"
+      >
+        {isRtl ? 'تخطَّ إلى المحتوى' : 'Skip to content'}
+      </a>
+
       <Navbar
         currentLang={lang}
         setLang={setLang}
@@ -491,10 +516,8 @@ export default function App() {
         config={config}
       />
 
-      {/* 2. Main Page Layout Wrapper */}
       <AnimatePresence mode="wait">
         {isAdminMode ? (
-          
           /* Admin portal view wrapper */
           <motion.div
             key="admin"
@@ -502,260 +525,178 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
             transition={{ duration: 0.3 }}
+            className="pt-20"
           >
-            <AdminPanel
-              currentLang={lang}
-              projects={projects}
-              setProjects={handleSetProjects}
-              services={services}
-              setServices={handleSetServices}
-              skills={skills}
-              setSkills={handleSetSkills}
-              reviews={reviews}
-              setReviews={handleSetReviews}
-              config={config}
-              setConfig={handleSetConfig}
-              messages={messages}
-              setMessages={handleSetMessages}
-              isLoggedIn={isAdminLoggedIn}
-              setIsLoggedIn={setIsAdminLoggedIn}
-              t={currentTranslations}
-            />
+            <Suspense
+              fallback={
+                <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
+                  <span className="w-8 h-8 rounded-full border-2 border-ml-line border-t-ml-fg animate-spin" />
+                  <span className="sr-only">{isRtl ? 'جاري التحميل' : 'Loading'}</span>
+                </div>
+              }
+            >
+              <AdminPanel
+                currentLang={lang}
+                projects={projects}
+                setProjects={handleSetProjects}
+                services={services}
+                setServices={handleSetServices}
+                skills={skills}
+                setSkills={handleSetSkills}
+                reviews={reviews}
+                setReviews={handleSetReviews}
+                config={config}
+                setConfig={handleSetConfig}
+                messages={messages}
+                setMessages={handleSetMessages}
+                isLoggedIn={isAdminLoggedIn}
+                setIsLoggedIn={setIsAdminLoggedIn}
+                t={currentTranslations}
+              />
+            </Suspense>
+          </motion.div>
+        ) : !configReady ? (
+          /* Waiting for the owner's real content (no placeholder copy is shown). */
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="min-h-[100svh] flex items-center justify-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="w-9 h-9 rounded-full border-2 border-ml-line border-t-ml-fg animate-spin" />
+            <span className="sr-only">{isRtl ? 'جاري التحميل' : 'Loading'}</span>
           </motion.div>
         ) : (
-          
-          /* Showcase regular landing sections */
-          <motion.div
+          /* Public portfolio */
+          <motion.main
+            id="main"
             key="showcase"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            {/* Sections */}
-            {(() => {
-              const liveStats = [
-                {
-                  id: '1',
-                  value: config.stat1Value || '+50',
-                  labelAr: config.stat1LabelAr || 'مشروع مكتمل',
-                  labelEn: config.stat1LabelEn || 'Completed Projects'
-                },
-                {
-                  id: '2',
-                  value: config.stat2Value || '+5',
-                  labelAr: config.stat2LabelAr || 'سنوات الخبرة الإبداعية',
-                  labelEn: config.stat2LabelEn || 'Years of Experience'
-                },
-                {
-                  id: '3',
-                  value: config.stat3Value || '100%',
-                  labelAr: config.stat3LabelAr || 'رضا العملاء والشغف',
-                  labelEn: config.stat3LabelEn || 'Client Satisfaction'
-                }
-              ];
-              return (
-                <Hero
-                  currentLang={lang}
-                  config={config}
-                  stats={liveStats}
-                  onCtaClick={(secId) => {
-                    setActiveTab(secId);
-                    const elem = document.getElementById(secId);
-                    if (elem) elem.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  t={currentTranslations}
-                />
-              );
-            })()}
+            <Hero currentLang={lang} config={publicConfig} stats={liveStats} onCtaClick={goTo} t={currentTranslations} />
 
-            <About
-              currentLang={lang}
-              config={config}
-              skills={skills}
-              t={currentTranslations}
-            />
+            <Showcase currentLang={lang} projects={publicProjects} services={publicServiceList} skills={publicSkillList} />
 
-            <Services
-              currentLang={lang}
-              services={services}
-              t={currentTranslations}
-            />
+            <About currentLang={lang} config={publicConfig} skills={publicSkillList} stats={liveStats} t={currentTranslations} />
 
-            <Portfolio
-              currentLang={lang}
-              projects={projects}
-              t={currentTranslations}
-            />
+            <Services currentLang={lang} services={publicServiceList} t={currentTranslations} />
 
-            <AIMatchmaker
-              currentLang={lang}
-              projects={projects}
-              config={config}
-              t={currentTranslations}
-            />
+            <Portfolio currentLang={lang} projects={publicProjects} t={currentTranslations} />
 
-            <TestimonialsSpace
-              currentLang={lang}
-              reviews={reviews}
-              onAddReview={handleNewReview}
-            />
+            <Skills currentLang={lang} skills={publicSkillList} services={publicServiceList} projects={publicProjects} t={currentTranslations} />
 
-            <Contact
-              currentLang={lang}
-              config={config}
-              onNewMessage={handleNewMessage}
-              t={currentTranslations}
-            />
-          </motion.div>
+            <AIMatchmaker currentLang={lang} projects={publicProjects} config={publicConfig} t={currentTranslations} />
+
+            <TestimonialsSpace currentLang={lang} reviews={publicReviews} onAddReview={handleNewReview} />
+
+            <Contact currentLang={lang} config={publicConfig} onNewMessage={handleNewMessage} t={currentTranslations} />
+          </motion.main>
         )}
       </AnimatePresence>
 
-      {/* 3. Global Footer */}
-      <footer className="bg-[#030B1A] border-t border-brand-accent/10 pt-16 pb-8 relative z-10 font-sans">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-brand-accent/5 text-start">
-            
-            {/* Logo and brief info */}
-            <div className="md:col-span-5 space-y-4">
+      {/* Global footer */}
+      <footer className="relative z-10 bg-ml-bg border-t border-ml-line-2 px-5 sm:px-8 md:px-10 pt-16 sm:pt-20 pb-8">
+        <div className="max-w-[1400px] mx-auto">
+          <div className="grid gap-12 md:grid-cols-12 pb-14 border-b border-ml-line-2">
+            <div className="md:col-span-5 space-y-5">
               <div className="flex items-center gap-3">
                 {config?.logoImg ? (
                   <img
                     src={config.logoImg}
-                    alt="Logo"
-                    className="w-10 h-10 object-contain bg-white/5 rounded-xl border border-white/10 p-0.5"
+                    alt=""
+                    loading="lazy"
+                    className="w-11 h-11 rounded-xl object-cover border border-ml-line"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}
                   />
-                ) : (
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-primary to-brand-accent flex items-center justify-center font-mono font-bold text-base text-white shadow-lg">
-                    {(config?.logoTextEn || 'Malek')[0].toUpperCase()}
-                  </div>
-                )}
-                <span className="text-lg font-extrabold tracking-widest uppercase brand-gradient">
-                  {(config?.logoTextEn || 'MALEK LOGIC')}
+                ) : null}
+                <span className="font-display ml-caps ml-wide font-semibold text-ml-fg">
+                  {isRtl ? config?.logoTextAr || config?.logoTextEn || 'مالك لوجيك' : config?.logoTextEn || 'MALEK LOGIC'}
                 </span>
               </div>
-              <p className="text-xs text-gray-400 leading-relaxed max-w-sm">
-                {isRtl 
-                  ? (config?.professionAr || "مطور ومصمّم واجهات تفاعلية وخبير تجربة مستخدم.") 
-                  : (config?.professionEn || "Interactive UI/UX Developer & Web Art Specialist.")
-                }
-              </p>
-              <p className="text-[11px] text-gray-500 leading-relaxed max-w-sm">
-                {isRtl 
-                  ? "قم بالمزج بين قوة الذكاء الاصطناعي والإبداع البصري لتشييد مشاريع وحلول رقمية فريدة ومؤثرة."
-                  : "Bridging the gap between artificial intelligence, aesthetics and advanced frontend tech stacks to build unique solutions."
-                }
-              </p>
+              {(isRtl ? publicConfig.professionAr || publicConfig.professionEn : publicConfig.professionEn || publicConfig.professionAr) && (
+                <p className="text-sm text-ml-fg-2 leading-relaxed max-w-sm">
+                  {isRtl ? publicConfig.professionAr || publicConfig.professionEn : publicConfig.professionEn || publicConfig.professionAr}
+                </p>
+              )}
+              {(isRtl ? publicConfig.heroTextAr || publicConfig.heroTextEn : publicConfig.heroTextEn || publicConfig.heroTextAr) && (
+                <p className="text-xs text-ml-fg-3 leading-relaxed max-w-sm">
+                  {isRtl ? publicConfig.heroTextAr || publicConfig.heroTextEn : publicConfig.heroTextEn || publicConfig.heroTextAr}
+                </p>
+              )}
             </div>
 
-            {/* Quick Navigation Links */}
-            <div className="md:col-span-4 space-y-4">
-              <h4 className="text-xs uppercase font-bold tracking-wider text-brand-accent">
-                {isRtl ? "وصول سريع" : "Quick Access"}
-              </h4>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs text-gray-400">
-                {[
-                  { id: 'home', label: isRtl ? "الرئيسية" : "Home" },
-                  { id: 'about', label: isRtl ? "عن مالك" : "About Me" },
-                  { id: 'services', label: isRtl ? "الخدمات" : "Services" },
-                  { id: 'portfolio', label: isRtl ? "معرض الأعمال" : "Portfolio" },
-                  { id: 'matchmaker', label: isRtl ? "مستشار التصميم الذكي" : "AI Consultant" },
-                  { id: 'contact', label: isRtl ? "اتصل بي" : "Contact Me" }
-                ].map((linkItem) => (
-                  <button
-                    key={linkItem.id}
-                    onClick={() => {
-                      const element = document.getElementById(linkItem.id);
-                      if (element) {
-                        const yOffset = -90;
-                        const yPos = element.getBoundingClientRect().top + window.scrollY + yOffset;
-                        window.scrollTo({ top: yPos, behavior: 'smooth' });
-                      }
-                    }}
-                    className="hover:text-white transition-colors cursor-pointer text-start flex items-center gap-1 group"
-                  >
-                    <span className="text-brand-accent/0 group-hover:text-brand-accent transition-all duration-300">
-                      {isRtl ? "←" : "→"}
-                    </span>
-                    <span>{linkItem.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Social channels / Contact channels */}
-            <div className="md:col-span-3 space-y-4">
-              <h4 className="text-xs uppercase font-bold tracking-wider text-brand-accent">
-                {isRtl ? "القنوات والشبكات" : "Connected Networks"}
-              </h4>
-              <div className="flex flex-wrap gap-2.5">
-                {(() => {
-                  // Build a unified list of social links, preferring the socialLinks array
-                  // and falling back to individual config properties.
-                  const items: { platform: string; url: string; Icon: typeof Github }[] = [];
-                  if (config?.socialLinks && config.socialLinks.length > 0) {
-                    const iconMap: Record<string, typeof Github> = {};
-                    // Dynamically map platform names to icons
-                    config.socialLinks.forEach((sl) => {
-                      const p = sl.platform.toLowerCase();
-                      if (!sl.url || !sl.url.trim()) return; // skip empty URLs
-                      if (p.includes('git')) iconMap[sl.id] = Github;
-                      else if (p.includes('link')) iconMap[sl.id] = Linkedin;
-                      else iconMap[sl.id] = XIcon;
-                      items.push({ platform: sl.platform, url: sl.url, Icon: iconMap[sl.id] });
-                    });
-                  } else {
-                    if (config?.socialGithub) items.push({ platform: 'GitHub', url: config.socialGithub, Icon: Github });
-                    if (config?.socialLinkedin) items.push({ platform: 'LinkedIn', url: config.socialLinkedin, Icon: Linkedin });
-                    if (config?.socialTwitter) items.push({ platform: 'X', url: config.socialTwitter, Icon: XIcon });
-                  }
-                  return items.map((item, idx) => (
-                    <a
-                      key={idx}
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2.5 rounded-xl bg-white/5 border border-white/5 text-gray-400 hover:text-white hover:bg-white/10 hover:border-brand-accent/30 hover:scale-105 active:scale-95 transition-all w-9 h-9 flex items-center justify-center cursor-pointer"
-                      title={item.platform}
+            <nav className="md:col-span-4" aria-label={isRtl ? 'وصول سريع' : 'Quick access'}>
+              <h4 className="font-display ml-caps ml-wide text-[11px] text-ml-fg-3 mb-4">{isRtl ? 'وصول سريع' : 'Quick Access'}</h4>
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                {footerLinks.map((link) => (
+                  <li key={link.id}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(link.id)}
+                      className="ml-focus ml-link text-ml-fg-2 hover:text-ml-fg transition-colors cursor-pointer text-start"
                     >
-                      <item.Icon className="w-4 h-4 shrink-0" />
-                    </a>
-                  ));
-                })()}
-              </div>
-              <div className="space-y-1 text-[11px] text-gray-500">
-                <p>{isRtl ? "الموقع الجغرافي النشط:" : "Current hub:"}</p>
-                <p className="text-gray-400">{config?.resumeLocation || (isRtl ? "الرياض، المملكة العربية السعودية" : "Riyadh, KSA")}</p>
-              </div>
-            </div>
+                      {link.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
+            <div className="md:col-span-3 space-y-6">
+              {footerSocials.length > 0 && (
+                <div>
+                  <h4 className="font-display ml-caps ml-wide text-[11px] text-ml-fg-3 mb-4">{isRtl ? 'القنوات والشبكات' : 'Connected Networks'}</h4>
+                  <ul className="flex flex-col gap-2.5 text-sm">
+                    {footerSocials.map((item, idx) => (
+                      <li key={idx}>
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="ml-focus ml-link text-ml-fg-2 hover:text-ml-fg transition-colors">
+                          {item.platform}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {publicConfig.resumeLocation && (
+                <div className="text-xs space-y-1">
+                  <p className="text-ml-fg-3">{isRtl ? 'الموقع:' : 'Based in:'}</p>
+                  <p className="text-ml-fg-2">{publicConfig.resumeLocation}</p>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-6 pt-8 text-center sm:text-start">
-            
-            {/* Copyright rights */}
-            <p className="text-xs text-gray-400 font-medium">
-              {currentTranslations.footerRights}
-            </p>
+          {/* Oversized wordmark */}
+          <div className="py-10 sm:py-14 select-none" aria-hidden="true">
+            <FitText as="div" max={320} className="ml-heading font-display font-black ml-caps ml-tight leading-none rtl:leading-[1.3] text-center">
+              {isRtl ? config?.logoTextAr || config?.logoTextEn || 'مالك لوجيك' : config?.logoTextEn || 'MALEK LOGIC'}
+            </FitText>
+          </div>
 
-            {/* Back to top button */}
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-6 text-center sm:text-start">
+            <p className="text-xs text-ml-fg-3">{currentTranslations.footerRights}</p>
             <button
+              type="button"
               onClick={() => {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
               }}
-              className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/15 text-gray-400 hover:text-white text-xs font-semibold rounded-full flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 cursor-pointer max-w-max select-none shadow-md"
+              className="ml-focus h-10 px-5 rounded-full border border-ml-line text-ml-fg-2 hover:text-ml-fg hover:border-ml-fg/40 text-xs font-display ml-caps ml-wide flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <span>{isRtl ? "العودة للأعلى" : "Back to top"}</span>
+              <span>{isRtl ? 'العودة للأعلى' : 'Back to top'}</span>
               <ArrowUp className="w-3.5 h-3.5" />
             </button>
-
           </div>
         </div>
       </footer>
-
     </div>
   );
 }

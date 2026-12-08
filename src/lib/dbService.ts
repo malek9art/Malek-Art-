@@ -305,6 +305,9 @@ export function subscribeConfig(onUpdate: (config: SiteConfig) => void): () => v
 export function subscribeProjects(onUpdate: (projects: Project[]) => void): () => void {
   const colRef = collection(db, "projects");
   return onSnapshot(colRef, (snapshot) => {
+    // An empty result read from the local cache (offline, or Firestore blocked
+    // by the network) is not real data: keep what the app already shows.
+    if (snapshot.empty && snapshot.metadata.fromCache) return;
     const items: Project[] = [];
     snapshot.forEach((doc) => {
       items.push({ id: doc.id, ...doc.data() } as unknown as Project);
@@ -320,6 +323,9 @@ export function subscribeProjects(onUpdate: (projects: Project[]) => void): () =
 export function subscribeServices(onUpdate: (services: Service[]) => void): () => void {
   const colRef = collection(db, "services");
   return onSnapshot(colRef, (snapshot) => {
+    // An empty result read from the local cache (offline, or Firestore blocked
+    // by the network) is not real data: keep what the app already shows.
+    if (snapshot.empty && snapshot.metadata.fromCache) return;
     const items: Service[] = [];
     snapshot.forEach((doc) => {
       items.push({ id: doc.id, ...doc.data() } as unknown as Service);
@@ -333,6 +339,9 @@ export function subscribeServices(onUpdate: (services: Service[]) => void): () =
 export function subscribeSkills(onUpdate: (skills: Skill[]) => void): () => void {
   const colRef = collection(db, "skills");
   return onSnapshot(colRef, (snapshot) => {
+    // An empty result read from the local cache (offline, or Firestore blocked
+    // by the network) is not real data: keep what the app already shows.
+    if (snapshot.empty && snapshot.metadata.fromCache) return;
     const items: Skill[] = [];
     snapshot.forEach((doc) => {
       items.push({ id: doc.id, ...doc.data() } as unknown as Skill);
@@ -346,6 +355,9 @@ export function subscribeSkills(onUpdate: (skills: Skill[]) => void): () => void
 export function subscribeReviews(onUpdate: (reviews: ClientReview[]) => void): () => void {
   const colRef = collection(db, "reviews");
   return onSnapshot(colRef, (snapshot) => {
+    // An empty result read from the local cache (offline, or Firestore blocked
+    // by the network) is not real data: keep what the app already shows.
+    if (snapshot.empty && snapshot.metadata.fromCache) return;
     const items: ClientReview[] = [];
     snapshot.forEach((doc) => {
       items.push({ id: doc.id, ...doc.data() } as unknown as ClientReview);
@@ -359,6 +371,9 @@ export function subscribeReviews(onUpdate: (reviews: ClientReview[]) => void): (
 export function subscribeMessages(onUpdate: (messages: ContactMessage[]) => void): () => void {
   const colRef = collection(db, "messages");
   return onSnapshot(colRef, (snapshot) => {
+    // An empty result read from the local cache (offline, or Firestore blocked
+    // by the network) is not real data: keep what the app already shows.
+    if (snapshot.empty && snapshot.metadata.fromCache) return;
     const items: ContactMessage[] = [];
     snapshot.forEach((doc) => {
       items.push({ id: doc.id, ...doc.data() } as unknown as ContactMessage);
@@ -408,6 +423,9 @@ export function subscribeCustomFont(onUpdate: (font: CustomFontData | null) => v
   return onSnapshot(
     docRef,
     (docSnap) => {
+      // A missing doc read from the local cache (offline / not synced yet) is
+      // not a deletion: keep the cached font until the server confirms.
+      if (docSnap.metadata.fromCache && !docSnap.exists()) return;
       onUpdate(docSnap.exists() ? (docSnap.data() as CustomFontData) : null);
     },
     (error) => {

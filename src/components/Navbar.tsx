@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Menu, X, Globe, Shield, LogOut, Home, User, Briefcase, FolderGit2, Sparkles, Mail, Sun, Moon } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { Menu, X, LogOut, Sun, Moon } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useTheme } from '../theme/useTheme';
+import { EASE_OUT } from './ui/motion';
 
 interface NavbarProps {
   currentLang: 'ar' | 'en';
@@ -23,304 +24,230 @@ export default function Navbar({
   setActiveSection,
   isAdminMode,
   setIsAdminMode,
-  isAdminLoggedIn,
-  setIsAdminLoggedIn,
   t,
   config,
 }: NavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { theme, toggle: toggleTheme } = useTheme();
+  const reduce = useReducedMotion();
+  const isRtl = currentLang === 'ar';
 
   const navItems = [
-    { id: 'home', label: t.navHome, icon: Home },
-    { id: 'about', label: t.navAbout, icon: User },
-    { id: 'services', label: t.navServices, icon: Briefcase },
-    { id: 'portfolio', label: t.navPortfolio, icon: FolderGit2 },
-    { id: 'matchmaker', label: t.navMatchmaker, icon: Sparkles },
-    { id: 'contact', label: t.navContact, icon: Mail },
+    { id: 'about', label: t.navAbout },
+    { id: 'services', label: t.navServices },
+    { id: 'portfolio', label: t.navPortfolio },
+    { id: 'matchmaker', label: t.navMatchmaker },
+    { id: 'contact', label: t.navContact },
   ];
 
-  const toggleLanguage = () => {
-    setLang(currentLang === 'ar' ? 'en' : 'ar');
-  };
+  // Solid background once the page has scrolled (state flips only at the threshold).
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Lock page scroll + close on Escape while the mobile menu is open.
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setIsOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen]);
 
   const handleNavClick = (id: string) => {
     setIsAdminMode(false);
     setActiveSection(id);
     setIsOpen(false);
-    
-    // Use a slight timeout to let any mounting/closing animations settle
+    // Let the admin view unmount / menu close before measuring.
     setTimeout(() => {
       const element = document.getElementById(id);
       if (element) {
-        const yOffset = -90; // Navbar height offset
-        const yPos = element.getBoundingClientRect().top + window.scrollY + yOffset;
-        window.scrollTo({ top: yPos, behavior: 'smooth' });
+        const yPos = element.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top: id === 'home' ? 0 : yPos, behavior: reduce ? 'auto' : 'smooth' });
       }
     }, 150);
   };
 
-  const isRtl = currentLang === 'ar';
+  const toggleLanguage = () => setLang(currentLang === 'ar' ? 'en' : 'ar');
+  const logoText = isRtl ? config?.logoTextAr || config?.logoTextEn || 'مالك لوجيك' : config?.logoTextEn || 'MALEK LOGIC';
+  const themeLabel =
+    theme === 'light' ? (isRtl ? 'التبديل للوضع الداكن' : 'Switch to dark mode') : isRtl ? 'التبديل للوضع النهاري' : 'Switch to light mode';
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-        delayChildren: 0.1,
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { y: 15, opacity: 0, scale: 0.95 },
-    show: { 
-      y: 0, 
-      opacity: 1, 
-      scale: 1, 
-      transition: { 
-        type: "spring", 
-        stiffness: 300, 
-        damping: 24 
-      } 
-    }
-  };
+  const iconBtn =
+    'ml-focus w-10 h-10 rounded-full border border-ml-line text-ml-fg-2 hover:text-ml-fg hover:border-ml-fg/40 flex items-center justify-center transition-colors cursor-pointer';
 
   return (
-    <nav className={`fixed top-4 left-4 right-4 z-50 backdrop-blur-xl bg-[#041024]/85 border border-white/10 transition-all duration-500 ease-out max-w-7xl mx-auto shadow-2xl px-2 overflow-hidden ${
-      isOpen ? 'rounded-[24px]' : 'rounded-[24px] md:rounded-full'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 border-b ${
+          scrolled || isAdminMode || isOpen
+            ? 'bg-ml-bg/75 backdrop-blur-xl border-ml-line-2'
+            : 'bg-transparent border-transparent'
+        }`}
+      >
+        <nav
+          className="mx-auto max-w-[1600px] px-5 sm:px-8 md:px-10 h-[68px] md:h-[76px] flex items-center justify-between gap-6"
+          aria-label={isRtl ? 'التنقل الرئيسي' : 'Main navigation'}
+        >
           {/* Logo */}
-          <div className="flex-shrink-0 flex items-center gap-2 cursor-pointer" onClick={() => handleNavClick('home')}>
+          <button
+            type="button"
+            onClick={() => handleNavClick('home')}
+            className="ml-focus flex items-center gap-3 shrink-0 cursor-pointer rounded-lg"
+            aria-label={isRtl ? 'العودة للرئيسية' : 'Back to top'}
+          >
             {config?.logoImg ? (
               <img
                 src={config.logoImg}
-                alt="Logo"
-                className="w-9 h-9 object-contain bg-white/5 rounded-lg border border-white/10 p-0.5"
+                alt=""
+                width={36}
+                height={36}
+                className="w-9 h-9 rounded-[10px] object-cover border border-ml-line"
                 onError={(e) => {
                   e.currentTarget.style.display = 'none';
                 }}
               />
             ) : (
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#0A4EA4] to-accent flex items-center justify-center shadow-lg text-white font-bold text-lg font-mono">
-                {(config?.logoTextEn || 'Malek')[0].toUpperCase()}
-              </div>
+              <span className="w-9 h-9 rounded-[10px] bg-ml-fg text-ml-bg flex items-center justify-center font-display font-black">
+                {(config?.logoTextEn || 'M')[0].toUpperCase()}
+              </span>
             )}
-            <span className="text-sm sm:text-base font-bold text-white tracking-widest uppercase font-sans">
-              {config?.logoTextEn || 'MALEK LOGIC'}
-            </span>
-          </div>
+            <span className="font-display ml-caps ml-wide text-sm font-semibold text-ml-fg whitespace-nowrap">{logoText}</span>
+          </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-1 lg:space-x-4">
-            <div className={`flex items-center ${isRtl ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
-              {navItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleNavClick(item.id)}
-                  id={`nav-link-${item.id}`}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${
-                    activeSection === item.id && !isAdminMode
-                      ? 'text-accent bg-white/10'
-                      : 'text-gray-300 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+          {/* Desktop links */}
+          <ul className="hidden lg:flex items-center gap-8 xl:gap-10">
+            {navItems.map((item) => {
+              const active = activeSection === item.id && !isAdminMode;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    id={`nav-link-${item.id}`}
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={active ? 'true' : undefined}
+                    className={`ml-focus relative font-display ml-caps ml-wide text-[13px] font-medium py-2 transition-colors cursor-pointer ${
+                      active ? 'text-ml-fg' : 'text-ml-fg-2 hover:text-ml-fg'
+                    }`}
+                  >
+                    {item.label}
+                    <span
+                      className={`absolute -bottom-0.5 start-0 h-px bg-ml-accent transition-all duration-500 ${active ? 'w-full' : 'w-0'}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
 
-            {/* Separator */}
-            <div className="h-4 w-[1px] bg-white/10 mx-2"></div>
-
-            {/* Action Triggers */}
-            <div className="flex items-center gap-2">
-              {/* Theme Switcher (Day/Night) */}
-              <button
-                onClick={toggleTheme}
-                id="theme-toggle-btn"
-                className="px-3 py-1.5 rounded-full border border-white/20 bg-white/5 text-gray-300 hover:text-white transition-all duration-300 flex items-center gap-1.5 text-xs font-mono"
-                title={theme === 'light' ? (isRtl ? 'التبديل للوضع الداكن' : 'Switch to Dark mode') : (isRtl ? 'التبديل للوضع النهاري' : 'Switch to Light mode')}
-                aria-label="Toggle color theme"
-              >
-                {theme === 'light'
-                  ? <Moon className="w-3.5 h-3.5 text-brand-accent" />
-                  : <Sun className="w-3.5 h-3.5 text-brand-accent" />}
-                <span>{theme === 'light' ? (isRtl ? 'داكن' : 'Dark') : (isRtl ? 'نهاري' : 'Light')}</span>
-              </button>
-
-              {/* Language Switcher */}
-              <button
-                onClick={toggleLanguage}
-                id="language-switch-btn"
-                className="px-3 py-1.5 rounded-full border border-white/20 bg-white/5 text-gray-300 hover:text-white transition-all duration-300 flex items-center gap-1.5 text-xs font-mono"
-                title={currentLang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
-              >
-                <Globe className="w-3.5 h-3.5 text-brand-accent" />
-                <span>{currentLang === 'ar' ? 'EN' : 'عربي'}</span>
-              </button>
-
-               {/* Admin Button */}
-              {isAdminMode ? (
-                <button
-                  onClick={() => {
-                    setIsAdminMode(false);
-                  }}
-                  id="exit-admin-btn"
-                  className="px-3.5 py-1.5 rounded-full bg-accent hover:opacity-90 text-white text-xs font-bold flex items-center gap-1.5 transition-all duration-300 cursor-pointer shadow-lg"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>{t.navAdminExit}</span>
-                </button>
-              ) : (
-                <button
-                  onClick={() => {
-                    setIsAdminMode(true);
-                    setActiveSection('admin');
-                  }}
-                  id="admin-login-btn"
-                  className="p-2 rounded-full text-gray-300 hover:text-accent hover:bg-white/5 transition-all duration-300 flex items-center justify-center cursor-pointer"
-                  title={t.navAdmin}
-                >
-                  <Shield className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Mobile hamburger button */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Controls */}
+          <div className="flex items-center gap-2">
             <button
-              onClick={toggleTheme}
-              className="px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-gray-300 hover:text-white transition-all duration-200 flex items-center gap-1 text-xs"
-              aria-label="Toggle color theme"
-            >
-              {theme === 'light'
-                ? <Moon className="w-3.5 h-3.5 text-brand-accent" />
-                : <Sun className="w-3.5 h-3.5 text-brand-accent" />}
-              <span>{theme === 'light' ? (isRtl ? 'داكن' : 'Dark') : (isRtl ? 'نهاري' : 'Light')}</span>
-            </button>
-
-            <button
+              type="button"
               onClick={toggleLanguage}
-              className="px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-gray-300 hover:text-white transition-all duration-200 flex items-center gap-1 text-xs"
+              id="language-switch-btn"
+              className={`${iconBtn} w-auto px-3.5 font-display text-xs font-semibold`}
+              title={currentLang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
+              aria-label={currentLang === 'ar' ? 'Switch to English' : 'التحويل للعربية'}
             >
-              <Globe className="w-3.5 h-3.5 text-brand-accent" />
-              <span>{currentLang === 'ar' ? 'EN' : 'عربي'}</span>
+              {currentLang === 'ar' ? 'EN' : 'عربي'}
             </button>
+            <button type="button" onClick={toggleTheme} id="theme-toggle-btn" className={iconBtn} title={themeLabel} aria-label={themeLabel}>
+              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+            </button>
+
+            {isAdminMode && (
+              <button
+                type="button"
+                onClick={() => setIsAdminMode(false)}
+                id="exit-admin-btn"
+                className="ml-focus hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-full bg-ml-accent text-ml-on-accent text-xs font-semibold cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>{t.navAdminExit}</span>
+              </button>
+            )}
 
             <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 focus:outline-none transition-colors duration-200"
-              aria-label="Toggle Menu"
+              type="button"
+              onClick={() => setIsOpen((o) => !o)}
+              className={`${iconBtn} lg:hidden text-ml-fg`}
+              aria-label={isOpen ? (isRtl ? 'إغلاق القائمة' : 'Close menu') : isRtl ? 'فتح القائمة' : 'Open menu'}
+              aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
-              <motion.div
-                animate={{ rotate: isOpen ? 90 : 0, scale: isOpen ? 0.95 : 1 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-                className="flex items-center justify-center animate-none"
-              >
-                {isOpen ? <X className="w-6 h-6 text-[#1C99ED]" /> : <Menu className="w-6 h-6 text-brand-accent" />}
-              </motion.div>
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
-        </div>
-      </div>
+        </nav>
+      </header>
 
-      {/* Mobile Menu with Framer Motion slide-down */}
+      {/* Mobile / tablet full-screen menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden border-t border-white/10 bg-[#081B36]/95 backdrop-blur-2xl"
+            id="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: EASE_OUT }}
+            className="fixed inset-0 z-40 bg-ml-bg pt-[88px] pb-8 px-5 sm:px-8 flex flex-col lg:hidden overflow-y-auto"
           >
-            <motion.div 
-              variants={containerVariants}
-              initial="hidden"
-              animate="show"
-              className="px-4 pt-3 pb-6 space-y-2 max-h-[70vh] overflow-y-auto"
-            >
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeSection === item.id && !isAdminMode;
+            <ul className="flex flex-col">
+              {[{ id: 'home', label: t.navHome }, ...navItems].map((item, i) => {
+                const active = activeSection === item.id && !isAdminMode;
                 return (
-                  <motion.button
-                    variants={itemVariants}
+                  <motion.li
                     key={item.id}
-                    onClick={() => handleNavClick(item.id)}
-                    className={`flex items-center justify-between w-full px-4 py-3 rounded-2xl text-xs font-semibold uppercase tracking-wider transition-all duration-300 ${
-                      isActive
-                        ? 'text-white bg-accent shadow-[0_4px_15px_var(--color-accent-dim)]'
-                        : 'text-gray-300 hover:text-white hover:bg-white/5 border border-transparent'
-                    }`}
+                    initial={reduce ? false : { opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 + i * 0.05, duration: 0.5, ease: EASE_OUT }}
+                    className="border-b border-ml-line-2"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-xl transition-all duration-300 ${
-                        isActive
-                          ? 'bg-white/15 text-white'
-                          : 'bg-white/5 text-gray-400 group-hover:text-white'
-                      }`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <span className="tracking-wide">{item.label}</span>
-                    </div>
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeDot"
-                        className="w-2 h-2 rounded-full bg-white shadow-[0_0_10px_#ffffff]"
-                        transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                      />
-                    )}
-                  </motion.button>
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      className={`ml-focus w-full flex items-baseline justify-between gap-4 py-4 text-start cursor-pointer ${
+                        active ? 'text-ml-fg' : 'text-ml-fg-2'
+                      }`}
+                    >
+                      <span className="font-display font-semibold ml-caps ml-tight" style={{ fontSize: 'clamp(1.9rem, 8vw, 3.5rem)', lineHeight: 1.1 }}>
+                        {item.label}
+                      </span>
+                      <span className="font-display text-xs tabular-nums text-ml-fg-3">{String(i + 1).padStart(2, '0')}</span>
+                    </button>
+                  </motion.li>
                 );
               })}
+            </ul>
 
-              <div className="h-[1px] bg-white/10 my-3"></div>
-
-              {/* Mobile CMS Tab */}
-              {isAdminMode ? (
-                <motion.button
-                  variants={itemVariants}
+            {isAdminMode && (
+              <div className="mt-auto pt-10 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
                   onClick={() => {
                     setIsAdminMode(false);
                     setIsOpen(false);
                   }}
-                  className="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-xs font-semibold uppercase tracking-wider text-accent bg-accent/10 border border-accent/15 transition-all duration-300 hover:bg-accent/20"
+                  className="ml-focus inline-flex items-center gap-2 h-11 px-5 rounded-full bg-ml-accent text-ml-on-accent text-sm font-semibold"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-accent/10 text-accent">
-                      <LogOut className="w-4 h-4" />
-                    </div>
-                    <span className="tracking-wide">{t.navAdminExit}</span>
-                  </div>
-                </motion.button>
-              ) : (
-                <motion.button
-                  variants={itemVariants}
-                  onClick={() => {
-                    setIsAdminMode(true);
-                    setIsOpen(false);
-                  }}
-                  className="flex items-center justify-between w-full px-4 py-3 rounded-2xl text-xs font-semibold uppercase tracking-wider text-gray-300 hover:text-accent hover:bg-accent/10 border border-transparent hover:border-accent/15 transition-all duration-300"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-white/5 text-gray-400">
-                      <Shield className="w-4 h-4" />
-                    </div>
-                    <span className="tracking-wide">{t.navAdmin}</span>
-                  </div>
-                </motion.button>
-              )}
-            </motion.div>
+                  <LogOut className="w-4 h-4" />
+                  {t.navAdminExit}
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </>
   );
 }

@@ -19,6 +19,9 @@ const app = getApps().length > 0 ? getApp() : initializeApp(envConfig);
 
 // Initialize Firestore with robust local persistent cache
 export const db = initializeFirestore(app, {
+  // Optional fields left empty in the admin forms arrive as `undefined`;
+  // drop them instead of rejecting the whole write.
+  ignoreUndefinedProperties: true,
   localCache: persistentLocalCache({
     tabManager: persistentMultipleTabManager()
   })

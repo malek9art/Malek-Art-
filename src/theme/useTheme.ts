@@ -10,10 +10,8 @@ function getInitialTheme(): Theme {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {}
-  return window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: light)').matches
-    ? 'light'
-    : 'dark';
+  // Dark-first portfolio: default to dark unless the visitor chose light.
+  return 'dark';
 }
 
 /**
@@ -32,7 +30,7 @@ export function useTheme() {
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {}
-    root.style.background = theme === 'light' ? '#eef1f8' : '#07051b';
+    root.style.background = theme === 'light' ? '#F3F3F1' : '#0C0C0C';
     // Enable smooth transitions only after first paint.
     const id = requestAnimationFrame(() => root.classList.add('theme-ready'));
     return () => cancelAnimationFrame(id);

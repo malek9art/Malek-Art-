@@ -58,7 +58,7 @@ export default function TestimonialsSpace({ currentLang, reviews, onAddReview }:
   };
 
   return (
-    <section id="feedback-space" className="relative py-24 sm:py-32 bg-gradient-to-b from-[#081B36] to-[#041024] overflow-hidden">
+    <section id="feedback-space" className="relative py-24 sm:py-32 bg-gradient-to-b from-[#141414] to-[#0C0C0C] overflow-hidden">
       {/* Decorative Blur Spheres */}
       <div className="absolute top-1/2 left-10 w-80 h-80 bg-[#1C99ED]/5 rounded-full filter blur-[100px] pointer-events-none"></div>
       <div className="absolute top-1/4 right-0 w-96 h-96 bg-brand-primary/5 rounded-full filter blur-[100px] pointer-events-none"></div>

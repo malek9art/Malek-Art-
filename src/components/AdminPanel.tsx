@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Shield, Grid, Layout, Layers, FileText, Trash2, Edit3, Plus, CheckCircle, LogOut, FileCode, Mail, Trash, Sparkles, Brain, Star, CheckCheck, Eye, EyeOff } from 'lucide-react';
-import { Project, Service, ContactMessage, SiteConfig, SocialLink, SmartDesignRequest, Skill, ClientReview, CustomFontData } from '../types';
+import { VIDEO_KINDS, parseVideo, providerLabel } from '../lib/videoMedia';
+import { DESIGNER_CONFIG_TEXT, DESIGNER_SERVICES, DESIGNER_SKILLS } from '../designerContent';
+import { hasDemoContent, isDemoProject, isDemoReview, withoutDemoConfig, publicServices, publicSkills, isSeedService, isSeedSkill } from '../lib/demoContent';
+import { Project, ProjectVideo, VideoKind, VideoOrientation, Service, ContactMessage, SiteConfig, SocialLink, SmartDesignRequest, Skill, ClientReview, CustomFontData } from '../types';
 import { saveCustomFontDB, clearCustomFontDB } from '../lib/dbService';
 import { compressImage, ImageValidationError } from '../lib/imageCompress';
 import { FONT_OPTIONS, CUSTOM_FONT_ID, applyFont, getFontById, injectCustomFontFaces, fontFormat, readFileAsDataUrl } from '../lib/fonts';
@@ -132,7 +135,7 @@ export default function AdminPanel({
   const handleToggleReviewStatus = async (id: string) => {
     const updated = reviews.map(rev => {
       if (rev.id === id) {
-        return { ...rev, status: rev.status === 'approved' ? 'pending' : 'approved' };
+        return { ...rev, status: (rev.status === 'approved' ? 'pending' : 'approved') as ClientReview['status'] };
       }
       return rev;
     });
@@ -213,12 +216,20 @@ export default function AdminPanel({
   const [pContAr, setPContAr] = useState('');
   const [pContEn, setPContEn] = useState('');
   const [pImage, setPImage] = useState('');
-  const [pCatAr, setPCatAr] = useState('UI/UX');
-  const [pCatEn, setPCatEn] = useState('UI/UX');
+  const [pCatAr, setPCatAr] = useState('تصميم جرافيك');
+  const [pCatEn, setPCatEn] = useState('Graphic Design');
   const [pLink, setPLink] = useState('');
   const [pDate, setPDate] = useState('2026-06');
   const [pOrder, setPOrder] = useState(1);
   const [pIsVisible, setPIsVisible] = useState(true);
+  // Video work
+  const [pVideoUrl, setPVideoUrl] = useState('');
+  const [pVideoKind, setPVideoKind] = useState<VideoKind>('promo');
+  const [pVideoOrientation, setPVideoOrientation] = useState<VideoOrientation | ''>('');
+  const [pExtraVideos, setPExtraVideos] = useState('');
+  const [pClientAr, setPClientAr] = useState('');
+  const [pClientEn, setPClientEn] = useState('');
+  const [pDuration, setPDuration] = useState('');
 
   // ── Professional Product Showcase Fields ──
   const [pProductType, setPProductType] = useState<Project['productType']>('system');
@@ -362,8 +373,8 @@ export default function AdminPanel({
         setPDescEn(data.descriptionEn || '');
         setPContAr(data.contentAr || '');
         setPContEn(data.contentEn || '');
-        setPCatAr(data.categoryAr || 'UI/UX');
-        setPCatEn(data.categoryEn || 'UI/UX');
+        setPCatAr(data.categoryAr || 'تصميم جرافيك');
+        setPCatEn(data.categoryEn || 'Graphic Design');
         if (data.date) setPDate(data.date);
         
         // Suggest general premium placeholder image if currently empty
@@ -548,8 +559,29 @@ export default function AdminPanel({
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Extra clips: one per line → "link | عنوان عربي | English title"
+    const extraVideos: ProjectVideo[] = pExtraVideos
+      .split('\n')
+      .map((line) => line.split('|').map((x) => x.trim()))
+      .filter(([url]) => url && /^https?:\/\//i.test(url))
+      .map(([url, titleAr, titleEn]) => ({ url, ...(titleAr ? { titleAr } : {}), ...(titleEn ? { titleEn } : {}) }));
+    const mainVideo = pVideoUrl.trim();
+    const hasVideo = !!mainVideo || extraVideos.length > 0;
+    const videoFields = {
+      videoUrl: mainVideo,
+      videos: extraVideos,
+      videoKind: hasVideo ? pVideoKind : undefined,
+      videoOrientation: pVideoOrientation || undefined,
+      clientAr: pClientAr.trim(),
+      clientEn: pClientEn.trim(),
+      duration: pDuration.trim(),
+    };
+    // A video project can use its YouTube / Drive thumbnail as the cover.
+    const autoCover = parseVideo(mainVideo || extraVideos[0]?.url)?.thumbnail || '';
+
     // Build product-specific fields
     const productFields = {
+      ...videoFields,
       productType: pProductType,
       technologies: pTechnologies.split(',').map(s => s.trim()).filter(Boolean),
       featuresAr: pFeaturesAr.split('\n').map(s => s.trim()).filter(Boolean),
@@ -577,7 +609,7 @@ export default function AdminPanel({
             descriptionEn: pDescEn,
             contentAr: pContAr,
             contentEn: pContEn,
-            image: pImage,
+            image: pImage || autoCover || p.image,
             categoryAr: pCatAr,
             categoryEn: pCatEn,
             link: pLink,
@@ -612,7 +644,7 @@ export default function AdminPanel({
         descriptionEn: pDescEn,
         contentAr: pContAr,
         contentEn: pContEn,
-        image: pImage || "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&auto=format&fit=crop",
+        image: pImage || autoCover,
         categoryAr: pCatAr,
         categoryEn: pCatEn,
         link: pLink,
@@ -659,6 +691,13 @@ export default function AdminPanel({
     setPDate(p.date);
     setPOrder(p.sortOrder);
     setPIsVisible(p.isVisible !== false);
+    setPVideoUrl(p.videoUrl || '');
+    setPVideoKind(p.videoKind || 'promo');
+    setPVideoOrientation(p.videoOrientation || '');
+    setPExtraVideos((p.videos || []).map((v) => [v.url, v.titleAr || '', v.titleEn || ''].join(' | ').replace(/( \| )+$/, '')).join('\n'));
+    setPClientAr(p.clientAr || '');
+    setPClientEn(p.clientEn || '');
+    setPDuration(p.duration || '');
 
     // Professional Product Showcase Fields
     setPProductType(p.productType || 'system');
@@ -687,12 +726,19 @@ export default function AdminPanel({
     setPContAr('');
     setPContEn('');
     setPImage('');
-    setPCatAr('UI/UX');
-    setPCatEn('UI/UX');
+    setPCatAr('تصميم جرافيك');
+    setPCatEn('Graphic Design');
     setPLink('');
     setPDate('2026-06');
     setPOrder(projects.length + 1);
     setPIsVisible(true);
+    setPVideoUrl('');
+    setPVideoKind('promo');
+    setPVideoOrientation('');
+    setPExtraVideos('');
+    setPClientAr('');
+    setPClientEn('');
+    setPDuration('');
 
     // Professional Product Showcase Fields
     setPProductType('system');
@@ -905,6 +951,86 @@ export default function AdminPanel({
   };
 
   // CRUD CONFIG: Save global text and advanced dynamic specifications
+  // One-click copy for a graphic designer & video editor (texts, services,
+  // skills and the uploaded Thmanyah font). Images, contacts, stats,
+  // projects and reviews are left exactly as they are.
+  const [applyingPack, setApplyingPack] = useState(false);
+  const handleApplyDesignerContent = async () => {
+    const ok = window.confirm(
+      isRtl
+        ? 'سيتم استبدال: المسمى المهني، نصوص الواجهة الرئيسية، نبذة عني، ملخص السيرة، الخدمات الست، والمهارات، وتفعيل خط ثمانية المرفوع.\nلن تتغير: الصور، بيانات التواصل، الإحصائيات، المشاريع، والتقييمات.\n\nمتابعة؟'
+        : 'This replaces: profession, hero texts, about, resume summary, the six services and the skills, and turns on the uploaded Thmanyah font.\nUnchanged: images, contact details, stats, projects and reviews.\n\nContinue?'
+    );
+    if (!ok) return;
+    setApplyingPack(true);
+    try {
+      const nextConfig: SiteConfig = {
+        ...config,
+        ...DESIGNER_CONFIG_TEXT,
+        ...(config.customFontFamily ? { fontFamily: CUSTOM_FONT_ID } : {}),
+      } as SiteConfig;
+      const results = await Promise.all([
+        setConfig(nextConfig),
+        setServices(DESIGNER_SERVICES),
+        setSkills(DESIGNER_SKILLS),
+      ]);
+      localStorage.setItem('malek_config', JSON.stringify(nextConfig));
+      if (results.some((r) => !r)) {
+        showSyncError();
+        return;
+      }
+      setSavedConfirmModal({
+        isOpen: true,
+        title: isRtl ? 'تم تحديث المحتوى' : 'Content updated',
+        message: isRtl
+          ? 'أصبح الموقع يعرض محتوى مصمم الجرافيك والمونتير على جميع الأجهزة. يمكنك تعديل أي نص لاحقاً من هذه اللوحة.'
+          : 'The site now shows the graphic designer & video editor content on every device. You can still edit any text here.',
+        type: 'config_saved',
+      });
+    } finally {
+      setApplyingPack(false);
+    }
+  };
+
+  // Permanently delete the sample records older versions seeded into Firestore
+  // (example.com projects, the two fictional reviews, placeholder social links).
+  const demoLeft = hasDemoContent(projects, reviews, config, services, skills);
+  const [cleaningDemo, setCleaningDemo] = useState(false);
+  const handleRemoveDemoContent = async () => {
+    const demoProjects = projects.filter(isDemoProject);
+    const demoReviews = reviews.filter(isDemoReview);
+    const ok = window.confirm(
+      isRtl
+        ? `سيتم حذف المحتوى التجريبي نهائياً من قاعدة البيانات:\n• ${demoProjects.length} مشاريع تجريبية (روابط example.com)\n• ${demoReviews.length} تقييمات وهمية\n• روابط التواصل الافتراضية (malekart)\n• الإحصائيات والنصوص والخدمات والمهارات التجريبية التي لم تُعدّل (تُستبدل بمحتوى مصمم الجرافيك والمونتير)\n\nلن يُحذف أي محتوى عدّلته بنفسك. متابعة؟`
+        : `This permanently deletes the sample content from the database:\n• ${demoProjects.length} sample projects (example.com links)\n• ${demoReviews.length} fictional reviews\n• placeholder social links (malekart)\n• untouched sample stats, texts, services and skills (replaced by the designer & video editor content)\n\nNothing you edited yourself is removed. Continue?`
+    );
+    if (!ok) return;
+    setCleaningDemo(true);
+    try {
+      const cleanConfig = withoutDemoConfig(config);
+      const results = await Promise.all([
+        demoProjects.length ? setProjects(projects.filter((p) => !isDemoProject(p))) : Promise.resolve(true),
+        demoReviews.length ? setReviews(reviews.filter((r) => !isDemoReview(r))) : Promise.resolve(true),
+        setConfig(cleanConfig),
+        services.some(isSeedService) ? setServices(publicServices(services)) : Promise.resolve(true),
+        skills.some(isSeedSkill) ? setSkills(publicSkills(skills)) : Promise.resolve(true),
+      ]);
+      localStorage.setItem('malek_config', JSON.stringify(cleanConfig));
+      if (results.some((r) => !r)) {
+        showSyncError();
+        return;
+      }
+      setSavedConfirmModal({
+        isOpen: true,
+        title: isRtl ? 'تم حذف المحتوى التجريبي' : 'Sample content removed',
+        message: isRtl ? 'قاعدة البيانات تحتوي الآن على محتواك الحقيقي فقط.' : 'The database now holds only your real content.',
+        type: 'config_saved',
+      });
+    } finally {
+      setCleaningDemo(false);
+    }
+  };
+
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     const updated: SiteConfig = {
@@ -989,7 +1115,7 @@ export default function AdminPanel({
 
   // Dashboard CMS workspace UI
   return (
-    <section className="min-h-screen pt-32 pb-24 bg-[#041024] relative">
+    <section className="min-h-screen pt-32 pb-24 bg-[#0C0C0C] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-start">
         
         {/* Workspace Title header */}
@@ -1217,8 +1343,13 @@ export default function AdminPanel({
                         onChange={(e) => setPImage(e.target.value)}
                         placeholder="https://images.unsplash.com/..."
                         className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none"
-                        required
+                        required={!pVideoUrl.trim() && !pExtraVideos.trim()}
                       />
+                      {(pVideoUrl.trim() || pExtraVideos.trim()) && !pImage && (
+                        <p className="text-[10px] text-white/50">
+                          {isRtl ? 'اختياري لمشاريع الفيديو: ستُستخدم صورة YouTube / Drive المصغرة تلقائياً.' : 'Optional for video work: the YouTube / Drive thumbnail is used automatically.'}
+                        </p>
+                      )}
                       <div className="border border-dashed border-white/15 hover:border-brand-accent rounded-2xl bg-black/10 p-3 text-center cursor-pointer transition-all relative">
                         <input
                           type="file"
@@ -1305,6 +1436,100 @@ export default function AdminPanel({
                         value={pOrder}
                         onChange={(e) => setPOrder(Number(e.target.value))}
                         className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* ── Video work (montage) ── */}
+                  <div className="p-5 rounded-[24px] bg-brand-accent/5 border border-brand-accent/10 space-y-5" id="admin-video-fields">
+                    <h4 className="text-xs font-bold text-[#1C99ED] uppercase tracking-widest flex items-center gap-2">
+                      <Sparkles className="w-4 h-4" />
+                      {isRtl ? 'أعمال المونتاج والفيديو' : 'Video & Montage Work'}
+                    </h4>
+                    <p className="text-[11px] text-white/50 leading-relaxed">
+                      {isRtl
+                        ? 'الصق رابط YouTube أو Shorts أو Vimeo أو Google Drive (مشاركة: أي شخص لديه الرابط) أو Instagram Reel أو TikTok أو Facebook أو ملف MP4. اتركه فارغاً لمشاريع التصميم.'
+                        : 'Paste a YouTube, Shorts, Vimeo, Google Drive (shared: anyone with the link), Instagram Reel, TikTok, Facebook or MP4 link. Leave empty for design projects.'}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-white mb-2">{isRtl ? 'رابط الفيديو الرئيسي' : 'Main video link'}</label>
+                        <input
+                          type="url"
+                          id="admin-project-video-url"
+                          value={pVideoUrl}
+                          onChange={(e) => setPVideoUrl(e.target.value)}
+                          placeholder="https://youtu.be/..."
+                          dir="ltr"
+                          className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none"
+                        />
+                        {(() => {
+                          const pv = parseVideo(pVideoUrl);
+                          if (!pVideoUrl.trim()) return null;
+                          if (!pv) return <p className="mt-2 text-[11px] text-amber-300">{isRtl ? 'الرابط يجب أن يبدأ بـ https://' : 'The link must start with https://'}</p>;
+                          return (
+                            <div className="mt-3 flex items-center gap-3 text-[11px] text-white/70">
+                              {pv.thumbnail && <img src={pv.thumbnail} alt="" className="w-20 h-12 rounded-lg object-cover border border-white/10" />}
+                              <span>
+                                ✓ {providerLabel[pv.provider]} · {pv.orientation === 'vertical' ? (isRtl ? 'عمودي 9:16' : 'Vertical 9:16') : (isRtl ? 'أفقي 16:9' : 'Landscape 16:9')}
+                                {pv.provider === 'link' && (isRtl ? ' · سيُفتح في صفحة جديدة' : ' · opens in a new tab')}
+                              </span>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-white mb-2">{isRtl ? 'نوع العمل' : 'Work type'}</label>
+                        <select
+                          value={pVideoKind}
+                          onChange={(e) => setPVideoKind(e.target.value as VideoKind)}
+                          className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none"
+                        >
+                          {VIDEO_KINDS.map((k) => (
+                            <option key={k.id} value={k.id} className="bg-[#141414]">{isRtl ? k.ar : k.en}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-white mb-2">{isRtl ? 'شكل الإطار' : 'Frame'}</label>
+                        <select
+                          value={pVideoOrientation}
+                          onChange={(e) => setPVideoOrientation(e.target.value as VideoOrientation | '')}
+                          className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none"
+                        >
+                          <option value="" className="bg-[#141414]">{isRtl ? 'تلقائي حسب الرابط' : 'Auto (from link)'}</option>
+                          <option value="landscape" className="bg-[#141414]">{isRtl ? 'أفقي 16:9' : 'Landscape 16:9'}</option>
+                          <option value="vertical" className="bg-[#141414]">{isRtl ? 'عمودي 9:16 (ريلز)' : 'Vertical 9:16 (Reels)'}</option>
+                          <option value="square" className="bg-[#141414]">{isRtl ? 'مربع 1:1' : 'Square 1:1'}</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-white mb-2">{isRtl ? 'العميل (عربي)' : 'Client (Arabic)'}</label>
+                        <input type="text" value={pClientAr} onChange={(e) => setPClientAr(e.target.value)} className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-white mb-2">{isRtl ? 'العميل (إنجليزي)' : 'Client (English)'}</label>
+                        <input type="text" value={pClientEn} onChange={(e) => setPClientEn(e.target.value)} className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-white mb-2">{isRtl ? 'المدة' : 'Duration'}</label>
+                        <input type="text" value={pDuration} onChange={(e) => setPDuration(e.target.value)} placeholder="1:30" dir="ltr" className="w-full text-xs sm:text-sm rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none" />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-white mb-2">
+                        {isRtl ? 'مقاطع إضافية (سطر لكل مقطع: الرابط | العنوان بالعربي | English title)' : 'Extra clips (one per line: link | Arabic title | English title)'}
+                      </label>
+                      <textarea
+                        rows={3}
+                        id="admin-project-extra-videos"
+                        value={pExtraVideos}
+                        onChange={(e) => setPExtraVideos(e.target.value)}
+                        placeholder={'https://youtu.be/xxxx | البرومو | Teaser\nhttps://www.instagram.com/reel/xxxx | ريلز الفعالية | Event reel'}
+                        dir="ltr"
+                        className="w-full text-xs rounded-2xl bg-black/40 border border-white/10 p-3.5 text-white focus:outline-none font-mono"
                       />
                     </div>
                   </div>
@@ -1441,7 +1666,7 @@ export default function AdminPanel({
             {!isAddingProject && !editingProject && (
               <div className="overflow-x-auto rounded-[24px] border border-white/10 bg-white/5 backdrop-blur-md">
                 <table className="w-full text-sm text-left text-gray-300">
-                  <thead className="text-[10px] uppercase bg-[#12233D]/40 text-white/90 border-b border-white/10 tracking-widest font-mono">
+                  <thead className="text-[10px] uppercase bg-[#1C1C1C]/40 text-white/90 border-b border-white/10 tracking-widest font-mono">
                     <tr>
                       <th scope="col" className="px-6 py-4 text-center">Image</th>
                       <th scope="col" className="px-6 py-4">{isRtl ? "اسم المشروع" : "Project Title"}</th>
@@ -1844,6 +2069,37 @@ export default function AdminPanel({
         {/* ==================== TAB 3 DETAILS: TEXT CONFIG ==================== */}
         {activeTab === 'text' && (
           <form onSubmit={handleSaveConfig} className="space-y-6 bg-white/5 p-6 sm:p-8 rounded-[32px] border border-white/10 backdrop-blur-lg">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[24px] border border-[#1C99ED]/30 bg-[#1C99ED]/10" id="designer-content-pack">
+              <div>
+                <p className="text-sm font-bold text-white">{isRtl ? 'محتوى مصمم جرافيك ومونتير' : 'Graphic designer & video editor content'}</p>
+                <p className="text-[11px] text-white/60 mt-1 leading-relaxed max-w-xl">
+                  {isRtl
+                    ? 'يحدّث المسمى ونصوص الواجهة ونبذة عني والخدمات والمهارات، ويفعّل خط ثمانية. لا يغيّر الصور أو بيانات التواصل أو المشاريع.'
+                    : 'Updates profession, hero, about, services and skills, and turns on the Thmanyah font. Images, contacts and projects stay as they are.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+              {demoLeft && (
+                <button
+                  type="button"
+                  id="remove-demo-content-btn"
+                  onClick={handleRemoveDemoContent}
+                  disabled={cleaningDemo}
+                  className="px-5 py-3 rounded-2xl border border-red-400/50 text-red-300 hover:bg-red-500/10 text-xs font-bold disabled:opacity-60 cursor-pointer"
+                >
+                  {cleaningDemo ? (isRtl ? 'جاري الحذف…' : 'Removing…') : isRtl ? 'حذف المحتوى التجريبي' : 'Remove sample content'}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleApplyDesignerContent}
+                disabled={applyingPack}
+                className="shrink-0 px-5 py-3 rounded-2xl bg-[#1C99ED] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+              >
+                {applyingPack ? (isRtl ? 'جاري التطبيق…' : 'Applying…') : isRtl ? 'تطبيق المحتوى الجديد' : 'Apply new content'}
+              </button>
+              </div>
+            </div>
             
             {/* Header with Categorized Sub-tabs */}
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center border-b border-white/10 pb-5 mb-8 gap-4">
@@ -2870,7 +3126,7 @@ export default function AdminPanel({
                           onClick={() => {
                             const updated = designRequests.map((r) => {
                               if (r.id === req.id) {
-                                return { ...r, status: r.status === 'processed' ? 'pending' : 'processed' };
+                                return { ...r, status: (r.status === 'processed' ? 'pending' : 'processed') as SmartDesignRequest['status'] };
                               }
                               return r;
                             });

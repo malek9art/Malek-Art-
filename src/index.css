@@ -1,8 +1,12 @@
 @import "tailwindcss";
 
+/* Thmanyah Sans: the licence doesn't allow serving the files from this site,
+   so only a copy installed on the visitor's device is used (local()).
+   The site's Thmanyah font is the one uploaded from the admin panel
+   (config/custom_font), which is injected at runtime by src/lib/fonts.ts. */
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('./assets/fonts/thmanyah/ThmanyahSans-Regular.woff2') format('woff2');
+  src: local('Thmanyah Sans'), local('Thmanyah Sans Regular'), local('ThmanyahSans-Regular');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -10,7 +14,7 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('./assets/fonts/thmanyah/ThmanyahSans-Medium.woff2') format('woff2');
+  src: local('Thmanyah Sans Medium'), local('ThmanyahSans-Medium');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -18,10 +22,35 @@
 
 @font-face {
   font-family: 'Thmanyah Sans';
-  src: url('./assets/fonts/thmanyah/ThmanyahSans-Bold.woff2') format('woff2');
+  src: local('Thmanyah Sans Bold'), local('ThmanyahSans-Bold');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+}
+
+/* =====================================================================
+   PORTFOLIO DESIGN SYSTEM ("ml-" tokens)
+   Theme-aware semantic colors consumed as Tailwind utilities
+   (bg-ml-bg, text-ml-fg, border-ml-line, ...). Values live in :root /
+   html.light below so the public site follows the day/night toggle.
+   ===================================================================== */
+@theme inline {
+  --color-ml-bg: var(--ml-bg);
+  --color-ml-bg-2: var(--ml-bg-2);
+  --color-ml-bg-3: var(--ml-bg-3);
+  --color-ml-fg: var(--ml-fg);
+  --color-ml-fg-2: var(--ml-fg-2);
+  --color-ml-fg-3: var(--ml-fg-3);
+  --color-ml-line: var(--ml-line);
+  --color-ml-line-2: var(--ml-line-2);
+  --color-ml-accent: var(--ml-accent);
+  --color-ml-accent-2: var(--ml-accent-2);
+  --color-ml-on-accent: var(--ml-on-accent);
+  --color-ml-inv-bg: var(--ml-inv-bg);
+  --color-ml-inv-fg: var(--ml-inv-fg);
+  --color-ml-inv-fg-2: var(--ml-inv-fg-2);
+  --color-ml-inv-line: var(--ml-inv-line);
+  --font-display: "Kanit", var(--font-active, "Thmanyah Sans"), sans-serif;
 }
 
 @theme {
@@ -29,10 +58,10 @@
   --font-serif: "Thmanyah Sans", serif;
 
   /* MALEK LOGIC — semantic Tailwind color tokens */
-  --color-navy-900: #041024;
-  --color-navy-800: #081B36;
-  --color-navy-700: #0C274E;
-  --color-navy-600: #12233D;
+  --color-navy-900: #0C0C0C;
+  --color-navy-800: #141414;
+  --color-navy-700: #202020;
+  --color-navy-600: #1C1C1C;
   --color-brand-primary: #0A4EA4;
   --color-brand-hover: #0360D1;
   --color-brand-accent: #1C99ED;
@@ -53,9 +82,9 @@
    ===================================================================== */
 :root {
   /* MALEK LOGIC enterprise AI palette */
-  --bg-primary:     #041024;
-  --bg-surface:     #081B36;
-  --bg-elevated:    #0C274E;
+  --bg-primary:     #0C0C0C;
+  --bg-surface:     #141414;
+  --bg-elevated:    #202020;
   --color-primary:  #0A4EA4;
   --color-primary-hover: #0360D1;
   --color-accent:   #1C99ED;
@@ -67,18 +96,18 @@
   --shadow-soft:    rgba(0, 0, 0, 0.45);
   --glow-blue:      rgba(28, 153, 237, 0.30);
   --glow-hover:     rgba(3, 96, 209, 0.35);
-  --gradient-primary: linear-gradient(135deg, #041024 0%, #081B36 30%, #0C274E 55%, #0A4EA4 85%, #1C99ED 100%);
+  --gradient-primary: linear-gradient(135deg, #0C0C0C 0%, #141414 30%, #202020 55%, #0A4EA4 85%, #1C99ED 100%);
   --gradient-button: linear-gradient(180deg, #1C99ED, #0360D1);
-  --progress-bg:    #12233D;
+  --progress-bg:    #1C1C1C;
   --progress-fill:  linear-gradient(90deg, #0A4EA4, #1C99ED);
   --input-focus:    #1C99ED;
-  --input-bg:       #081B36;
+  --input-bg:       #141414;
   --input-placeholder: #8FA7C2;
   --input-border:   rgba(255, 255, 255, 0.08);
   --input-text:     #FFFFFF;
   --page-bg:        var(--bg-primary);
   --page-bg-solid:  var(--bg-primary);
-  --footer-bg:      #030B1A;
+  --footer-bg:      #0A0A0A;
   --nav-bg:         rgba(4, 16, 36, 0.85);
   --nav-solid:      var(--bg-surface);
   --text-strong:    var(--text-heading);
@@ -158,11 +187,11 @@ html.theme-ready .bg-white\/10,
 html.theme-ready .bg-white\/15,
 html.theme-ready .bg-black\/30,
 html.theme-ready .bg-black\/40,
-html.theme-ready .bg-\[\#041024\],
-html.theme-ready .bg-\[\#041024\],
-html.theme-ready .bg-\[\#030B1A\],
-html.theme-ready .bg-\[\#041024\]\/85,
-html.theme-ready .bg-\[\#081B36\]\/95 {
+html.theme-ready .bg-\[\#0C0C0C\],
+html.theme-ready .bg-\[\#0C0C0C\],
+html.theme-ready .bg-\[\#0A0A0A\],
+html.theme-ready .bg-\[\#0C0C0C\]\/85,
+html.theme-ready .bg-\[\#141414\]\/95 {
   transition: background-color 0.45s cubic-bezier(0.4, 0, 0.2, 1),
               border-color 0.45s cubic-bezier(0.4, 0, 0.2, 1),
               color 0.45s cubic-bezier(0.4, 0, 0.2, 1),
@@ -233,19 +262,19 @@ html.light .brand-gradient {
    ===================================================================== */
 
 /* --- Solid dark backgrounds -> light --- */
-html.light .bg-\[\#041024\],
-html.light .bg-\[\#041024\],
-html.light .bg-\[\#030B1A\],
-html.light .bg-\[\#081B36\],
-html.light .bg-\[\#041024\],
-html.light .bg-\[\#0C274E\] { background-color: var(--page-bg-solid) !important; }
+html.light .bg-\[\#0C0C0C\],
+html.light .bg-\[\#0C0C0C\],
+html.light .bg-\[\#0A0A0A\],
+html.light .bg-\[\#141414\],
+html.light .bg-\[\#0C0C0C\],
+html.light .bg-\[\#202020\] { background-color: var(--page-bg-solid) !important; }
 
-html.light .bg-\[\#041024\]\/85,
-html.light .bg-\[\#081B36\]\/95 { background-color: var(--nav-bg) !important; }
+html.light .bg-\[\#0C0C0C\]\/85,
+html.light .bg-\[\#141414\]\/95 { background-color: var(--nav-bg) !important; }
 
-html.light .bg-\[\#12233D\]\/20,
-html.light .bg-\[\#12233D\]\/30,
-html.light .bg-\[\#12233D\]\/40 { background-color: var(--surface-2) !important; }
+html.light .bg-\[\#1C1C1C\]\/20,
+html.light .bg-\[\#1C1C1C\]\/30,
+html.light .bg-\[\#1C1C1C\]\/40 { background-color: var(--surface-2) !important; }
 
 /* --- Translucent white panels -> soft dark-on-light surfaces --- */
 html.light .bg-white\/5 { background-color: var(--surface) !important; }
@@ -359,3 +388,142 @@ button, a, [role="button"] {
 }
 
 ::selection { background: var(--color-accent); color: var(--text-heading); }
+
+/* =====================================================================
+   PORTFOLIO DESIGN SYSTEM — values
+   ===================================================================== */
+:root {
+  --ml-bg: #0C0C0C;
+  --ml-bg-2: #141414;
+  --ml-bg-3: #1B1B1B;
+  --ml-fg: #F5F5F5;
+  --ml-fg-2: #A8A8A8;
+  --ml-fg-3: #6F6F6F;
+  --ml-line: rgba(255, 255, 255, 0.14);
+  --ml-line-2: rgba(255, 255, 255, 0.07);
+  /* Accent = the existing MALEK LOGIC brand blues, used sparingly. */
+  --ml-accent: #1C99ED;
+  --ml-accent-2: #0A4EA4;
+  --ml-on-accent: #FFFFFF;
+  /* Inverted panel (Services) */
+  --ml-inv-bg: #F5F5F5;
+  --ml-inv-fg: #0C0C0C;
+  --ml-inv-fg-2: rgba(12, 12, 12, 0.62);
+  --ml-inv-line: rgba(12, 12, 12, 0.15);
+  /* Steel heading gradient — echoes the silver lettering of the brand mark. */
+  --ml-heading-grad: linear-gradient(180deg, #646973 0%, #BBCCD7 100%);
+  --ml-cta-grad: linear-gradient(123deg, #0C0C0C 4%, #0A4EA4 38%, #0360D1 70%, #1C99ED 100%);
+  --ml-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ml-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.light {
+  --ml-bg: #F3F3F1;
+  --ml-bg-2: #E9E9E6;
+  --ml-bg-3: #DEDEDA;
+  --ml-fg: #0C0C0C;
+  --ml-fg-2: #4F4F4F;
+  --ml-fg-3: #7A7A7A;
+  --ml-line: rgba(12, 12, 12, 0.14);
+  --ml-line-2: rgba(12, 12, 12, 0.07);
+  --ml-accent: #0A4EA4;
+  --ml-accent-2: #0360D1;
+  --ml-inv-bg: #0C0C0C;
+  --ml-inv-fg: #F5F5F5;
+  --ml-inv-fg-2: rgba(245, 245, 245, 0.62);
+  --ml-inv-line: rgba(245, 245, 245, 0.15);
+  --ml-heading-grad: linear-gradient(180deg, #0C0C0C 0%, #4A5462 100%);
+}
+
+/* Gradient display text (reference ".hero-heading"). Works for Latin and Arabic. */
+.ml-heading {
+  background: var(--ml-heading-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Display typography: Kanit for Latin, falls back per-glyph to the
+   admin-selected Arabic font (Kanit has no Arabic glyphs). */
+.font-display { font-family: var(--font-display); }
+
+/* Latin-only tracking/casing helpers. Letter-spacing and uppercase are
+   never applied to Arabic, where they break letter joining. */
+html[dir="ltr"] .ml-caps { text-transform: uppercase; }
+html[dir="ltr"] .ml-tight { letter-spacing: -0.035em; }
+html[dir="ltr"] .ml-wide { letter-spacing: 0.14em; }
+
+/* ── Arabic typography ──
+   Arabic letters come from the admin-selected Arabic font (Thmanyah), Latin
+   words and digits from the Latin faces, so mixed lines stay consistent.
+   - No tracking: any letter-spacing pulls joined Arabic letters apart.
+   - No synthetic bold: Thmanyah ships 400/500/700; a faux 800/900 smears the
+     strokes, so heavier utilities resolve to the real Bold.
+   - Slightly taller lines for Arabic ascenders, descenders and marks. */
+html[dir="rtl"] body { letter-spacing: 0; line-height: 1.75; }
+html[dir="rtl"] { font-synthesis-weight: none; font-synthesis: style; }
+html[dir="rtl"] .font-black,
+html[dir="rtl"] .font-extrabold { font-weight: 700; }
+html[dir="rtl"] .font-light { font-weight: 400; }
+html[dir="rtl"] p { text-wrap: pretty; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { text-wrap: balance; }
+
+/* Outlined display text for the marquee */
+.ml-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ml-fg-3);
+}
+
+/* Primary CTA pill (reference "ContactButton", in brand blues) */
+.ml-cta {
+  background: var(--ml-cta-grad);
+  box-shadow: 0 4px 4px rgba(10, 78, 164, 0.25), inset 4px 4px 12px rgba(28, 153, 237, 0.55);
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: -3px;
+  color: #FFFFFF;
+}
+.ml-cta:focus-visible { outline-color: #FFFFFF; box-shadow: 0 0 0 4px var(--ml-accent); }
+
+/* Animated underline for editorial links */
+.ml-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ml-ease-out);
+}
+html[dir="rtl"] .ml-link { background-position: 100% 100%; }
+.ml-link:hover, .ml-link:focus-visible { background-size: 100% 1px; }
+
+/* Subtle film grain for a cinematic finish (static, GPU-cheap). */
+.ml-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+html.light .ml-grain { opacity: 0.03; mix-blend-mode: multiply; }
+
+/* Keyboard focus ring for the public site */
+.ml-focus:focus-visible {
+  outline: 2px solid var(--ml-accent);
+  outline-offset: 3px;
+}
+
+.ml-no-scrollbar { scrollbar-width: none; }
+.ml-no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes ml-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.ml-float { animation: ml-float 7s ease-in-out infinite; }

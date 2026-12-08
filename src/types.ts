@@ -1,3 +1,14 @@
+export type VideoKind = 'event' | 'promo' | 'ad' | 'reel' | 'motion' | 'documentary' | 'wedding' | 'interview' | 'other';
+export type VideoOrientation = 'landscape' | 'vertical' | 'square';
+
+/** An extra clip attached to a project (e.g. event highlights + teaser). */
+export interface ProjectVideo {
+  url: string;
+  titleAr?: string;
+  titleEn?: string;
+  orientation?: VideoOrientation;
+}
+
 export interface Project {
   id: string;
   titleAr: string;
@@ -7,7 +18,19 @@ export interface Project {
   contentAr: string;
   contentEn: string;
   image: string;
+  /** Main video link (YouTube, Shorts, Vimeo, Drive, Instagram, TikTok, Facebook or .mp4). */
   videoUrl?: string;
+  /** Extra clips shown as a playlist in the project page. */
+  videos?: ProjectVideo[];
+  /** Kind of video work, used for the portfolio filter (event, promo, ad, reel...). */
+  videoKind?: VideoKind;
+  /** Frame shape; detected from the link when not set (Shorts/Reels/TikTok are vertical). */
+  videoOrientation?: VideoOrientation;
+  /** Optional: who the work was made for. */
+  clientAr?: string;
+  clientEn?: string;
+  /** Optional: running time, e.g. "1:30". */
+  duration?: string;
   categoryAr: string;
   categoryEn: string;
   link?: string;
@@ -190,7 +213,8 @@ export interface SmartDesignRequest {
     features: string[];
   };
   aiConsultationApproach: string;
-  status: 'pending' | 'processing' | 'completed';
+  /** The admin panel toggles requests between 'pending' and 'processed'. */
+  status: 'pending' | 'processing' | 'processed' | 'completed';
   date: string;
   clientNotes?: string;
 }

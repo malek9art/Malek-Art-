@@ -108,7 +108,7 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-4xl bg-[#0C274E] border border-white/10 rounded-[28px] overflow-hidden shadow-2xl my-8 flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-4xl bg-[#202020] border border-white/10 rounded-[28px] overflow-hidden shadow-2xl my-8 flex flex-col max-h-[90vh]"
         >
           {/* Top Panel Actions */}
           <div className="p-6 border-b border-white/10 bg-white/5 flex flex-col gap-4">
@@ -226,10 +226,10 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                       )}
                       <div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
-                          {isRtl ? (config.nameAr || "المهندس مالك أحمد") : (config.nameEn || "Malek Ahmed")}
+                          {isRtl ? (config.nameAr || config.nameEn || "") : (config.nameEn || config.nameAr || "")}
                         </h1>
                         <p className="text-sm font-semibold text-brand-hover uppercase tracking-wider mt-1.5">
-                          {isRtl ? (config.professionAr || "مصمم ومطور تفاعلي") : (config.professionEn || "UI/UX & Web Dev Artist")}
+                          {isRtl ? (config.professionAr || config.professionEn || "") : (config.professionEn || config.professionAr || "")}
                         </p>
                       </div>
                     </div>
@@ -238,15 +238,15 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-100 w-full md:w-auto shrink-0">
                       <div className="flex items-center gap-1.5">
                         <Phone className="w-3.5 h-3.5 text-brand-hover shrink-0" />
-                        <span className="font-mono">{config.resumePhone || "+966 50 000 0000"}</span>
+                        <span className="font-mono">{config.resumePhone || "—"}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Mail className="w-3.5 h-3.5 text-brand-hover shrink-0" />
-                        <span className="font-mono">{config.resumeEmail || "malikalwesabi@gmail.com"}</span>
+                        <span className="font-mono">{config.resumeEmail || "—"}</span>
                       </div>
                       <div className="flex items-center gap-1.5 sm:col-span-2">
                         <MapPin className="w-3.5 h-3.5 text-brand-hover shrink-0" />
-                        <span>{config.resumeLocation || "الرياض، المملكة العربية السعودية"}</span>
+                        <span>{config.resumeLocation || "—"}</span>
                       </div>
                     </div>
                   </div>
@@ -336,14 +336,16 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                             <div key={skill.id}>
                               <div className="flex justify-between items-center text-[11px] mb-1 font-semibold">
                                 <span className="text-slate-700">{isRtl ? skill.nameAr : skill.nameEn}</span>
-                                <span className="text-brand-hover font-mono text-[10px]">{skill.percentage}%</span>
+                                {skill.percentage > 0 && <span className="text-brand-hover font-mono text-[10px]">{skill.percentage}%</span>}
                               </div>
-                              <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-brand-hover rounded-full"
-                                  style={{ width: `${skill.percentage}%` }}
-                                ></div>
-                              </div>
+                              {skill.percentage > 0 && (
+                                <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-brand-hover rounded-full"
+                                    style={{ width: `${skill.percentage}%` }}
+                                  ></div>
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>
@@ -368,27 +370,27 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                   {/* Header without photos to avoid bias parsing issues */}
                   <div className="text-center space-y-2 pb-4 border-b border-gray-300">
                     <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-                      {isRtl ? (config.nameAr || "المهندس مالك أحمد") : (config.nameEn || "Malek Ahmed")}
+                      {isRtl ? (config.nameAr || config.nameEn || "") : (config.nameEn || config.nameAr || "")}
                     </h1>
                     <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#111827]">
-                      {isRtl ? (config.professionAr || "مصمم ومطور تفاعلي") : (config.professionEn || "UI/UX & Web Dev Artist")}
+                      {isRtl ? (config.professionAr || config.professionEn || "") : (config.professionEn || config.professionAr || "")}
                     </p>
                     
                     {/* Inline lists of contact details (no icons) for fast parsers */}
                     <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-slate-700 font-sans">
                       <div>
                         {isRtl ? 'الهاتف: ' : 'Phone: '} 
-                        <span className="font-mono">{config.resumePhone || "+966 50 000 0000"}</span>
+                        <span className="font-mono">{config.resumePhone || "—"}</span>
                       </div>
                       <span className="text-gray-300">|</span>
                       <div>
                         {isRtl ? 'البريد: ' : 'Email: '} 
-                        <span className="font-mono">{config.resumeEmail || "malikalwesabi@gmail.com"}</span>
+                        <span className="font-mono">{config.resumeEmail || "—"}</span>
                       </div>
                       <span className="text-gray-300">|</span>
                       <div>
                         {isRtl ? 'الموقع: ' : 'Location: '} 
-                        <span>{config.resumeLocation || "الرياض، المملكة العربية السعودية"}</span>
+                        <span>{config.resumeLocation || "—"}</span>
                       </div>
                     </div>
 
@@ -443,7 +445,7 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
                         <div key={catName} className="text-xs text-slate-800 flex flex-wrap gap-1 leading-relaxed">
                           <strong className="text-slate-900">{catName}:</strong>
                           <span>
-                            {skList.map(s => `${isRtl ? s.nameAr : s.nameEn} (${s.percentage}%)`).join(', ')}
+                            {skList.map(s => `${isRtl ? s.nameAr : s.nameEn}${s.percentage > 0 ? ` (${s.percentage}%)` : ''}`).join(isRtl ? '، ' : ', ')}
                           </span>
                         </div>
                       ))}
