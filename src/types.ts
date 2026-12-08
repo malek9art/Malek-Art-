@@ -190,7 +190,8 @@ export interface SmartDesignRequest {
     features: string[];
   };
   aiConsultationApproach: string;
-  status: 'pending' | 'processing' | 'completed';
+  /** The admin panel toggles requests between 'pending' and 'processed'. */
+  status: 'pending' | 'processing' | 'processed' | 'completed';
   date: string;
   clientNotes?: string;
 }

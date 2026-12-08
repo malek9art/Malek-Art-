@@ -108,7 +108,7 @@ export default function ResumePDFModal({ isOpen, onClose, currentLang, config, s
           initial={{ opacity: 0, scale: 0.95, y: 15 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          className="relative w-full max-w-4xl bg-[#0C274E] border border-white/10 rounded-[28px] overflow-hidden shadow-2xl my-8 flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-4xl bg-[#202020] border border-white/10 rounded-[28px] overflow-hidden shadow-2xl my-8 flex flex-col max-h-[90vh]"
         >
           {/* Top Panel Actions */}
           <div className="p-6 border-b border-white/10 bg-white/5 flex flex-col gap-4">

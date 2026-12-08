@@ -132,7 +132,7 @@ export default function AdminPanel({
   const handleToggleReviewStatus = async (id: string) => {
     const updated = reviews.map(rev => {
       if (rev.id === id) {
-        return { ...rev, status: rev.status === 'approved' ? 'pending' : 'approved' };
+        return { ...rev, status: (rev.status === 'approved' ? 'pending' : 'approved') as ClientReview['status'] };
       }
       return rev;
     });
@@ -989,7 +989,7 @@ export default function AdminPanel({
 
   // Dashboard CMS workspace UI
   return (
-    <section className="min-h-screen pt-32 pb-24 bg-[#041024] relative">
+    <section className="min-h-screen pt-32 pb-24 bg-[#0C0C0C] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-start">
         
         {/* Workspace Title header */}
@@ -1441,7 +1441,7 @@ export default function AdminPanel({
             {!isAddingProject && !editingProject && (
               <div className="overflow-x-auto rounded-[24px] border border-white/10 bg-white/5 backdrop-blur-md">
                 <table className="w-full text-sm text-left text-gray-300">
-                  <thead className="text-[10px] uppercase bg-[#12233D]/40 text-white/90 border-b border-white/10 tracking-widest font-mono">
+                  <thead className="text-[10px] uppercase bg-[#1C1C1C]/40 text-white/90 border-b border-white/10 tracking-widest font-mono">
                     <tr>
                       <th scope="col" className="px-6 py-4 text-center">Image</th>
                       <th scope="col" className="px-6 py-4">{isRtl ? "اسم المشروع" : "Project Title"}</th>
@@ -2870,7 +2870,7 @@ export default function AdminPanel({
                           onClick={() => {
                             const updated = designRequests.map((r) => {
                               if (r.id === req.id) {
-                                return { ...r, status: r.status === 'processed' ? 'pending' : 'processed' };
+                                return { ...r, status: (r.status === 'processed' ? 'pending' : 'processed') as SmartDesignRequest['status'] };
                               }
                               return r;
                             });

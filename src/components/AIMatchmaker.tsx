@@ -196,7 +196,7 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
   };
 
   return (
-    <section id="matchmaker" className="relative py-24 sm:py-32 bg-gradient-to-b from-[#041024] to-[#081B36] overflow-hidden">
+    <section id="matchmaker" className="relative py-24 sm:py-32 bg-gradient-to-b from-[#0C0C0C] to-[#141414] overflow-hidden">
       {/* Decorative Shading */}
       <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-brand-hover/5 rounded-full filter blur-[100px] pointer-events-none"></div>
       <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-brand-primary/5 rounded-full filter blur-[100px] pointer-events-none"></div>
@@ -475,7 +475,7 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                     initial={{ scale: 0.98, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.2 }}
-                    className={`p-6 sm:p-8 rounded-[32px] bg-gradient-to-r from-[#12233D] to-black/40 border border-white/10 text-start ${isRtl ? 'rtl' : 'ltr'}`}
+                    className={`p-6 sm:p-8 rounded-[32px] bg-gradient-to-r from-[#1C1C1C] to-black/40 border border-white/10 text-start ${isRtl ? 'rtl' : 'ltr'}`}
                   >
                     <h4 className="text-xs font-bold text-brand-accent uppercase tracking-widest mb-4 font-mono flex items-center gap-2">
                       <Sparkles className="w-4.5 h-4.5 text-warning animate-spin" style={{ animationDuration: '4s' }} />
@@ -526,7 +526,7 @@ export default function AIMatchmaker({ currentLang, projects, config, t }: AIMat
                 )}
 
                 {/* 5. Client Metadata Intake Phase & Confirmation */}
-                <div className={`p-8 sm:p-10 rounded-[32px] bg-gradient-to-br from-[#0C274E] to-[#041024] border border-white/10 shadow-2xl text-start ${isRtl ? 'rtl' : 'ltr'}`}>
+                <div className={`p-8 sm:p-10 rounded-[32px] bg-gradient-to-br from-[#202020] to-[#0C0C0C] border border-white/10 shadow-2xl text-start ${isRtl ? 'rtl' : 'ltr'}`}>
                   <div className="flex items-center gap-2 mb-4">
                     <div className="w-8 h-8 rounded-lg bg-[#1C99ED]/10 flex items-center justify-center text-accent">
                       <Send className="w-4 h-4" />

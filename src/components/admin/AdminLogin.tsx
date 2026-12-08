@@ -67,7 +67,7 @@ export default function AdminLogin({ currentLang, setIsLoggedIn }: AdminLoginPro
   };
 
   return (
-    <section className="min-h-[100svh] py-16 sm:py-24 lg:py-32 flex items-center justify-center bg-[#041024] text-center px-3 sm:px-4 relative overflow-y-auto">
+    <section className="min-h-[100svh] py-16 sm:py-24 lg:py-32 flex items-center justify-center bg-[#0C0C0C] text-center px-3 sm:px-4 relative overflow-y-auto">
       <div className="absolute top-1/4 left-1/4 w-80 h-80 bg-brand-accent/10 rounded-full filter blur-xl pointer-events-none"></div>
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-brand-hover/5 rounded-full filter blur-xl pointer-events-none"></div>
 

@@ -27,7 +27,7 @@ export default function ConfirmationModal({ isOpen, title, message, type, onClos
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, y: 20 }}
             transition={{ type: "spring", duration: 0.5 }}
-            className="w-full max-w-md overflow-hidden bg-[#0C274E] border border-white/10 rounded-[32px] shadow-2xl p-6 sm:p-8 relative text-center"
+            className="w-full max-w-md overflow-hidden bg-[#202020] border border-white/10 rounded-[32px] shadow-2xl p-6 sm:p-8 relative text-center"
           >
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-[#1C99ED]/20 blur-3xl rounded-full -z-10" />
 
