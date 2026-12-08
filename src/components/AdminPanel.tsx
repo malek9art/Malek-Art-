@@ -276,6 +276,7 @@ export default function AdminPanel({
   const [cSubAr, setCSubAr] = useState(config.heroSubAr || '');
   const [cSubEn, setCSubEn] = useState(config.heroSubEn || '');
   const [cProfile, setCProfile] = useState(config.profileImg || '');
+  const [cCutout, setCCutout] = useState(config.profileCutout || '');
   const [cLogoImg, setCLogoImg] = useState(config.logoImg || '');
   const [cHeroBgImg, setCHeroBgImg] = useState(config.heroBgImg || '');
 
@@ -408,6 +409,7 @@ export default function AdminPanel({
       setCSubAr(config.heroSubAr || '');
       setCSubEn(config.heroSubEn || '');
       setCProfile(config.profileImg || '');
+      setCCutout(config.profileCutout || '');
       setCLogoImg(config.logoImg || '');
       setCHeroBgImg(config.heroBgImg || '');
 
@@ -1042,6 +1044,7 @@ export default function AdminPanel({
       heroSubAr: cSubAr,
       heroSubEn: cSubEn,
       profileImg: cProfile,
+      profileCutout: cCutout,
       logoImg: cLogoImg,
       heroBgImg: cHeroBgImg,
       nameAr: cNameAr,
@@ -2525,6 +2528,75 @@ export default function AdminPanel({
                             </div>
                           ) : (
                             <span className="text-[11px] text-white/30 font-mono">{isRtl ? "لا توجد صورة بروفايل حالياً" : "No pre-existing profile asset"}</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 1b. PORTRAIT WITHOUT BACKGROUND (3D hero) */}
+                    <div id="profile-cutout-field" className="bg-black/20 p-5 rounded-2xl border border-white/5 space-y-4">
+                      <div>
+                        <label className="block text-xs uppercase tracking-wider font-semibold text-white">
+                          {isRtl ? "الصورة الشخصية بدون خلفية (للعرض ثلاثي الأبعاد)" : "Portrait without background (3D hero)"}
+                        </label>
+                        <p className="text-[11px] text-white/50 mt-1.5 leading-relaxed">
+                          {isRtl
+                            ? "ارفع صورة PNG بخلفية شفافة لتظهر كبيرة وبتأثير ثلاثي الأبعاد في أعلى الصفحة. صورتك الحالية لها نسخة مفرّغة جاهزة مدمجة في الموقع؛ إذا غيّرت الصورة الشخصية ارفع نسختها المفرّغة هنا، وإلا تُعرض الصورة الجديدة داخل إطار."
+                            : "Upload a transparent PNG to show large, in 3D, at the top of the page. Your current photo already has a built-in cut-out; if you change the profile photo, upload its cut-out here, otherwise the new photo shows in a frame."}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="border border-dashed border-white/15 hover:border-brand-accent rounded-2xl bg-black/20 p-4 text-center cursor-pointer transition-all relative">
+                          <input
+                            type="file"
+                            accept="image/png,image/webp"
+                            onChange={(e) => {
+                              const input = e.target;
+                              const file = input.files?.[0];
+                              if (!file) return;
+                              (async () => {
+                                try {
+                                  // WebP keeps the transparency and stays small enough for Firestore.
+                                  const { dataUrl, bytes } = await compressImage(file, { maxDim: 1100, quality: 0.9, mimeType: 'image/webp' });
+                                  setCCutout(dataUrl);
+                                  const kb = Math.round(bytes / 1024);
+                                  showFeedback(isRtl ? `✓ تم تجهيز الصورة المفرّغة (${kb}KB) — اضغط حفظ` : `✓ Cut-out ready (${kb}KB) — press save`);
+                                } catch (err: any) {
+                                  const msg = err instanceof ImageValidationError
+                                    ? err.message
+                                    : (isRtl ? 'تعذّر معالجة الصورة، جرّب صورة أخرى.' : 'Could not process the image, try another.');
+                                  showFeedback(`⚠ ${msg}`);
+                                } finally {
+                                  input.value = '';
+                                }
+                              })();
+                            }}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                          />
+                          <div className="text-[11px] text-white/70">
+                            <p className="font-bold text-accent mb-0.5">{isRtl ? "اضغط لرفع صورة PNG شفافة" : "Click to upload a transparent PNG"}</p>
+                            <p className="text-[9px] text-white/40">{isRtl ? "يُفضّل صورة نصفية بدقة 1000 بكسل أو أكثر" : "Half-body, 1000px or larger recommended"}</p>
+                          </div>
+                        </div>
+                        <div
+                          className="flex h-full items-center justify-center rounded-2xl p-4 border border-white/5 min-h-[120px]"
+                          style={{ backgroundImage: 'repeating-conic-gradient(#ffffff14 0% 25%, transparent 0% 50%)', backgroundSize: '16px 16px' }}
+                        >
+                          {cCutout ? (
+                            <div className="text-center space-y-2">
+                              <img src={cCutout} alt="" className="h-24 w-auto mx-auto object-contain" />
+                              <button
+                                type="button"
+                                onClick={() => setCCutout('')}
+                                className="text-[11px] text-red-300 hover:text-red-200 underline cursor-pointer"
+                              >
+                                {isRtl ? "إزالة (العودة للنسخة المدمجة أو الإطار)" : "Remove (use built-in cut-out or frame)"}
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] text-white/40 text-center">
+                              {isRtl ? "لا توجد صورة مرفوعة — تُستخدم النسخة المدمجة للصورة الحالية" : "None uploaded — built-in cut-out is used for the current photo"}
+                            </span>
                           )}
                         </div>
                       </div>

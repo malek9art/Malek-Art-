@@ -151,6 +151,8 @@ export interface SiteConfig {
   heroSubAr: string;
   heroSubEn: string;
   profileImg: string;
+  /** Portrait with a transparent background, shown large and in 3D in the hero. */
+  profileCutout?: string;
   logoImg?: string;
   heroBgImg?: string;
   nameAr?: string;

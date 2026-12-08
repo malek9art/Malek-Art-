@@ -527,3 +527,15 @@ html.light .ml-grain { opacity: 0.03; mix-blend-mode: multiply; }
   50% { transform: translateY(-12px); }
 }
 .ml-float { animation: ml-float 7s ease-in-out infinite; }
+
+/* 3D hero portrait */
+@keyframes ml-sway {
+  0%, 100% { transform: rotateY(-7deg) rotateX(2deg); }
+  50% { transform: rotateY(7deg) rotateX(-2deg); }
+}
+.ml-sway { animation: ml-sway 9s ease-in-out infinite; }
+@keyframes ml-orbit { to { transform: rotate(360deg); } }
+.ml-orbit { animation: ml-orbit 14s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ml-sway, .ml-orbit { animation: none; }
+}
