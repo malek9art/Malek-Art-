@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
 import Navbar from './components/Navbar';
@@ -36,13 +36,9 @@ import {
   subscribeCustomFont
 } from './lib/dbService';
 import { applyFont, injectCustomFontFaces, CUSTOM_FONT_ID } from './lib/fonts';
+import { isDemoProject, isDemoReview, withoutDemoConfig, publicServices, publicSkills } from './lib/demoContent';
 
 import {
-  DEFAULT_PROJECTS,
-  DEFAULT_SERVICES,
-  DEFAULT_SKILLS,
-  DEFAULT_STATS,
-  DEFAULT_TESTIMONIALS,
   DEFAULT_CONFIG,
   TRANSLATIONS,
 } from './data';
@@ -96,6 +92,14 @@ export default function App() {
   const [services, setServices] = useState<Service[]>([]);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [config, setConfig] = useState<SiteConfig>(DEFAULT_CONFIG);
+  // The public page waits for the owner's real content (local cache or cloud)
+  // instead of flashing placeholder text; a slow or blocked network gives up
+  // waiting after a few seconds.
+  const [configReady, setConfigReady] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setConfigReady(true), 6000);
+    return () => window.clearTimeout(id);
+  }, []);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [reviews, setReviews] = useState<ClientReview[]>([]);
   const [customFontData, setCustomFontData] = useState<CustomFontData | null>(null);
@@ -106,55 +110,30 @@ export default function App() {
     const localProj = localStorage.getItem('malek_projects');
     if (localProj) {
       try { setProjects(JSON.parse(localProj)); } catch (e) {}
-    } else {
-      setProjects(DEFAULT_PROJECTS);
     }
 
     const localServ = localStorage.getItem('malek_services');
     if (localServ) {
       try { setServices(JSON.parse(localServ)); } catch (e) {}
-    } else {
-      setServices(DEFAULT_SERVICES);
     }
 
     const localSkills = localStorage.getItem('malek_skills');
     if (localSkills) {
       try { setSkills(JSON.parse(localSkills)); } catch (e) {}
-    } else {
-      setSkills(DEFAULT_SKILLS);
     }
 
-    const defaultReviews: ClientReview[] = [
-      {
-        id: "rev-1",
-        name: "عبد الله الغامدي - تكنو ريد",
-        rating: 5,
-        comment: "عمل رائع ومتقن للغاية من المهندس مالك! استطاع ترجمة أفكارنا وصنع لنا موقعاً بهوية ومظهر فني ترك انطباعاً مذهلاً لدى جميع شركائنا وعملائنا.",
-        date: "2026-05-18",
-        status: 'approved'
-      },
-      {
-        id: "rev-2",
-        name: "Sarah Johnson - Healthy Vitality",
-        rating: 5,
-        comment: "Outstanding professionalism in designing our mobile UI layouts. Malek operates fast, responds quickly, and brought invaluable UX feedback.",
-        date: "2026-06-02",
-        status: 'approved'
-      }
-    ];
 
     const localReviews = localStorage.getItem('malek_client_reviews');
     if (localReviews) {
       try { setReviews(JSON.parse(localReviews)); } catch (e) {}
-    } else {
-      setReviews(defaultReviews);
     }
 
     const localConf = localStorage.getItem('malek_config');
     if (localConf) {
-      try { setConfig(JSON.parse(localConf)); } catch (e) {}
-    } else {
-      setConfig(DEFAULT_CONFIG);
+      try {
+        setConfig({ ...DEFAULT_CONFIG, ...JSON.parse(localConf) });
+        setConfigReady(true);
+      } catch (e) {}
     }
 
     const localMsg = localStorage.getItem('malek_messages');
@@ -170,44 +149,8 @@ export default function App() {
       // to publish anything).
       if (!isAuthenticated) return;
       try {
-        // 1. Seed Config if missing
-        const cloudConfig = await getConfigDB();
-        if (!cloudConfig) {
-          await saveConfigDB(DEFAULT_CONFIG);
-        }
-
-        // 2. Seed Projects if missing
-        const cloudProj = await getProjectsDB();
-        if (!cloudProj || cloudProj.length === 0) {
-          for (const proj of DEFAULT_PROJECTS) {
-            await saveProjectDB(proj);
-          }
-        }
-
-        // 3. Seed Services if missing
-        const cloudServ = await getServicesDB();
-        if (!cloudServ || cloudServ.length === 0) {
-          for (const serv of DEFAULT_SERVICES) {
-            await saveServiceDB(serv);
-          }
-        }
-
-        // 4. Seed Skills if missing
-        const cloudSkills = await getSkillsDB();
-        if (!cloudSkills || cloudSkills.length === 0) {
-          for (const sk of DEFAULT_SKILLS) {
-            await saveSkillDB(sk);
-          }
-        }
-
-        // 5. Seed Reviews if missing
-        const cloudReviews = await getReviewsDB();
-        if (!cloudReviews || cloudReviews.length === 0) {
-          for (const rev of defaultReviews) {
-            await saveReviewDB(rev);
-          }
-        }
-
+        // No sample content is ever written to the database: the site shows
+        // only what the owner publishes from the admin panel.
         // 6. Seed Default Admin
         await seedDefaultAdminUser('malikalwesabi@gmail.com');
       } catch (err) {
@@ -220,7 +163,8 @@ export default function App() {
     // Set up real-time subscription listeners to sync updates instantly to all devices
     const unsubConfig = subscribeConfig((cloudConfig) => {
       if (cloudConfig) {
-        setConfig(cloudConfig);
+        setConfig({ ...DEFAULT_CONFIG, ...cloudConfig });
+        setConfigReady(true);
         localStorage.setItem('malek_config', JSON.stringify(cloudConfig));
       }
     });
@@ -509,21 +453,28 @@ export default function App() {
   const currentTranslations = TRANSLATIONS[lang];
   const isRtl = lang === 'ar';
 
-  // Stats are CMS-managed (config.stat1..3); defaults mirror the previous site.
+  // Public view: the owner's real content only (old seeded samples hidden).
+  const publicConfig = useMemo(() => withoutDemoConfig(config), [config]);
+  const publicProjects = useMemo(() => projects.filter((p) => !isDemoProject(p)), [projects]);
+  const publicReviews = useMemo(() => reviews.filter((r) => !isDemoReview(r)), [reviews]);
+  const publicServiceList = useMemo(() => publicServices(services), [services]);
+  const publicSkillList = useMemo(() => publicSkills(skills), [skills]);
+
+  // Stats are CMS-managed (config.stat1..3); only the ones filled in are shown.
   const liveStats = [
-    { id: '1', value: config.stat1Value || '+50', labelAr: config.stat1LabelAr || 'مشروع مكتمل', labelEn: config.stat1LabelEn || 'Completed Projects' },
-    { id: '2', value: config.stat2Value || '+5', labelAr: config.stat2LabelAr || 'سنوات الخبرة الإبداعية', labelEn: config.stat2LabelEn || 'Years of Experience' },
-    { id: '3', value: config.stat3Value || '100%', labelAr: config.stat3LabelAr || 'رضا العملاء والشغف', labelEn: config.stat3LabelEn || 'Client Satisfaction' },
-  ];
+    { id: '1', value: publicConfig.stat1Value || '', labelAr: publicConfig.stat1LabelAr || '', labelEn: publicConfig.stat1LabelEn || '' },
+    { id: '2', value: publicConfig.stat2Value || '', labelAr: publicConfig.stat2LabelAr || '', labelEn: publicConfig.stat2LabelEn || '' },
+    { id: '3', value: publicConfig.stat3Value || '', labelAr: publicConfig.stat3LabelAr || '', labelEn: publicConfig.stat3LabelEn || '' },
+  ].filter((st) => st.value.trim() && (st.labelAr.trim() || st.labelEn.trim()));
 
   // Social links: same source priority as before (socialLinks list, else individual fields).
   const footerSocials: { platform: string; url: string }[] =
-    config?.socialLinks && config.socialLinks.length > 0
-      ? config.socialLinks.filter((sl) => sl.url && sl.url.trim()).map((sl) => ({ platform: sl.platform, url: sl.url }))
+    publicConfig?.socialLinks && publicConfig.socialLinks.length > 0
+      ? publicConfig.socialLinks.filter((sl) => sl.url && sl.url.trim()).map((sl) => ({ platform: sl.platform, url: sl.url }))
       : [
-          ...(config?.socialGithub ? [{ platform: 'GitHub', url: config.socialGithub }] : []),
-          ...(config?.socialLinkedin ? [{ platform: 'LinkedIn', url: config.socialLinkedin }] : []),
-          ...(config?.socialTwitter ? [{ platform: 'X', url: config.socialTwitter }] : []),
+          ...(publicConfig?.socialGithub ? [{ platform: 'GitHub', url: publicConfig.socialGithub }] : []),
+          ...(publicConfig?.socialLinkedin ? [{ platform: 'LinkedIn', url: publicConfig.socialLinkedin }] : []),
+          ...(publicConfig?.socialTwitter ? [{ platform: 'X', url: publicConfig.socialTwitter }] : []),
         ];
 
   const footerLinks = [
@@ -604,6 +555,20 @@ export default function App() {
               />
             </Suspense>
           </motion.div>
+        ) : !configReady ? (
+          /* Waiting for the owner's real content (no placeholder copy is shown). */
+          <motion.div
+            key="loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="min-h-[100svh] flex items-center justify-center"
+            role="status"
+            aria-live="polite"
+          >
+            <span className="w-9 h-9 rounded-full border-2 border-ml-line border-t-ml-fg animate-spin" />
+            <span className="sr-only">{isRtl ? 'جاري التحميل' : 'Loading'}</span>
+          </motion.div>
         ) : (
           /* Public portfolio */
           <motion.main
@@ -614,23 +579,23 @@ export default function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Hero currentLang={lang} config={config} stats={liveStats} onCtaClick={goTo} t={currentTranslations} />
+            <Hero currentLang={lang} config={publicConfig} stats={liveStats} onCtaClick={goTo} t={currentTranslations} />
 
-            <Showcase currentLang={lang} projects={projects} services={services} skills={skills} />
+            <Showcase currentLang={lang} projects={publicProjects} services={publicServiceList} skills={publicSkillList} />
 
-            <About currentLang={lang} config={config} skills={skills} stats={liveStats} t={currentTranslations} />
+            <About currentLang={lang} config={publicConfig} skills={publicSkillList} stats={liveStats} t={currentTranslations} />
 
-            <Services currentLang={lang} services={services} t={currentTranslations} />
+            <Services currentLang={lang} services={publicServiceList} t={currentTranslations} />
 
-            <Portfolio currentLang={lang} projects={projects} t={currentTranslations} />
+            <Portfolio currentLang={lang} projects={publicProjects} t={currentTranslations} />
 
-            <Skills currentLang={lang} skills={skills} services={services} projects={projects} t={currentTranslations} />
+            <Skills currentLang={lang} skills={publicSkillList} services={publicServiceList} projects={publicProjects} t={currentTranslations} />
 
-            <AIMatchmaker currentLang={lang} projects={projects} config={config} t={currentTranslations} />
+            <AIMatchmaker currentLang={lang} projects={publicProjects} config={publicConfig} t={currentTranslations} />
 
-            <TestimonialsSpace currentLang={lang} reviews={reviews} onAddReview={handleNewReview} />
+            <TestimonialsSpace currentLang={lang} reviews={publicReviews} onAddReview={handleNewReview} />
 
-            <Contact currentLang={lang} config={config} onNewMessage={handleNewMessage} t={currentTranslations} />
+            <Contact currentLang={lang} config={publicConfig} onNewMessage={handleNewMessage} t={currentTranslations} />
           </motion.main>
         )}
       </AnimatePresence>
@@ -656,16 +621,16 @@ export default function App() {
                   {isRtl ? config?.logoTextAr || config?.logoTextEn || 'مالك لوجيك' : config?.logoTextEn || 'MALEK LOGIC'}
                 </span>
               </div>
-              <p className="text-sm text-ml-fg-2 leading-relaxed max-w-sm">
-                {isRtl
-                  ? config?.professionAr || 'مطور ومصمّم واجهات تفاعلية وخبير تجربة مستخدم.'
-                  : config?.professionEn || 'Interactive UI/UX Developer & Web Art Specialist.'}
-              </p>
-              <p className="text-xs text-ml-fg-3 leading-relaxed max-w-sm">
-                {isRtl
-                  ? 'قم بالمزج بين قوة الذكاء الاصطناعي والإبداع البصري لتشييد مشاريع وحلول رقمية فريدة ومؤثرة.'
-                  : 'Bridging the gap between artificial intelligence, aesthetics and advanced frontend tech stacks to build unique solutions.'}
-              </p>
+              {(isRtl ? publicConfig.professionAr || publicConfig.professionEn : publicConfig.professionEn || publicConfig.professionAr) && (
+                <p className="text-sm text-ml-fg-2 leading-relaxed max-w-sm">
+                  {isRtl ? publicConfig.professionAr || publicConfig.professionEn : publicConfig.professionEn || publicConfig.professionAr}
+                </p>
+              )}
+              {(isRtl ? publicConfig.heroTextAr || publicConfig.heroTextEn : publicConfig.heroTextEn || publicConfig.heroTextAr) && (
+                <p className="text-xs text-ml-fg-3 leading-relaxed max-w-sm">
+                  {isRtl ? publicConfig.heroTextAr || publicConfig.heroTextEn : publicConfig.heroTextEn || publicConfig.heroTextAr}
+                </p>
+              )}
             </div>
 
             <nav className="md:col-span-4" aria-label={isRtl ? 'وصول سريع' : 'Quick access'}>
@@ -700,10 +665,12 @@ export default function App() {
                   </ul>
                 </div>
               )}
-              <div className="text-xs space-y-1">
-                <p className="text-ml-fg-3">{isRtl ? 'الموقع الجغرافي النشط:' : 'Current hub:'}</p>
-                <p className="text-ml-fg-2">{config?.resumeLocation || (isRtl ? 'الرياض، المملكة العربية السعودية' : 'Riyadh, KSA')}</p>
-              </div>
+              {publicConfig.resumeLocation && (
+                <div className="text-xs space-y-1">
+                  <p className="text-ml-fg-3">{isRtl ? 'الموقع:' : 'Based in:'}</p>
+                  <p className="text-ml-fg-2">{publicConfig.resumeLocation}</p>
+                </div>
+              )}
             </div>
           </div>
 

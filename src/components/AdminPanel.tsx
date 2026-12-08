@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Shield, Grid, Layout, Layers, FileText, Trash2, Edit3, Plus, CheckCircle, LogOut, FileCode, Mail, Trash, Sparkles, Brain, Star, CheckCheck, Eye, EyeOff } from 'lucide-react';
 import { VIDEO_KINDS, parseVideo, providerLabel } from '../lib/videoMedia';
 import { DESIGNER_CONFIG_TEXT, DESIGNER_SERVICES, DESIGNER_SKILLS } from '../designerContent';
+import { hasDemoContent, isDemoProject, isDemoReview, withoutDemoConfig, publicServices, publicSkills, isSeedService, isSeedSkill } from '../lib/demoContent';
 import { Project, ProjectVideo, VideoKind, VideoOrientation, Service, ContactMessage, SiteConfig, SocialLink, SmartDesignRequest, Skill, ClientReview, CustomFontData } from '../types';
 import { saveCustomFontDB, clearCustomFontDB } from '../lib/dbService';
 import { compressImage, ImageValidationError } from '../lib/imageCompress';
@@ -988,6 +989,45 @@ export default function AdminPanel({
       });
     } finally {
       setApplyingPack(false);
+    }
+  };
+
+  // Permanently delete the sample records older versions seeded into Firestore
+  // (example.com projects, the two fictional reviews, placeholder social links).
+  const demoLeft = hasDemoContent(projects, reviews, config, services, skills);
+  const [cleaningDemo, setCleaningDemo] = useState(false);
+  const handleRemoveDemoContent = async () => {
+    const demoProjects = projects.filter(isDemoProject);
+    const demoReviews = reviews.filter(isDemoReview);
+    const ok = window.confirm(
+      isRtl
+        ? `سيتم حذف المحتوى التجريبي نهائياً من قاعدة البيانات:\n• ${demoProjects.length} مشاريع تجريبية (روابط example.com)\n• ${demoReviews.length} تقييمات وهمية\n• روابط التواصل الافتراضية (malekart)\n• الإحصائيات والنصوص والخدمات والمهارات التجريبية التي لم تُعدّل (تُستبدل بمحتوى مصمم الجرافيك والمونتير)\n\nلن يُحذف أي محتوى عدّلته بنفسك. متابعة؟`
+        : `This permanently deletes the sample content from the database:\n• ${demoProjects.length} sample projects (example.com links)\n• ${demoReviews.length} fictional reviews\n• placeholder social links (malekart)\n• untouched sample stats, texts, services and skills (replaced by the designer & video editor content)\n\nNothing you edited yourself is removed. Continue?`
+    );
+    if (!ok) return;
+    setCleaningDemo(true);
+    try {
+      const cleanConfig = withoutDemoConfig(config);
+      const results = await Promise.all([
+        demoProjects.length ? setProjects(projects.filter((p) => !isDemoProject(p))) : Promise.resolve(true),
+        demoReviews.length ? setReviews(reviews.filter((r) => !isDemoReview(r))) : Promise.resolve(true),
+        setConfig(cleanConfig),
+        services.some(isSeedService) ? setServices(publicServices(services)) : Promise.resolve(true),
+        skills.some(isSeedSkill) ? setSkills(publicSkills(skills)) : Promise.resolve(true),
+      ]);
+      localStorage.setItem('malek_config', JSON.stringify(cleanConfig));
+      if (results.some((r) => !r)) {
+        showSyncError();
+        return;
+      }
+      setSavedConfirmModal({
+        isOpen: true,
+        title: isRtl ? 'تم حذف المحتوى التجريبي' : 'Sample content removed',
+        message: isRtl ? 'قاعدة البيانات تحتوي الآن على محتواك الحقيقي فقط.' : 'The database now holds only your real content.',
+        type: 'config_saved',
+      });
+    } finally {
+      setCleaningDemo(false);
     }
   };
 
@@ -2038,6 +2078,18 @@ export default function AdminPanel({
                     : 'Updates profession, hero, about, services and skills, and turns on the Thmanyah font. Images, contacts and projects stay as they are.'}
                 </p>
               </div>
+              <div className="flex flex-wrap gap-2 shrink-0">
+              {demoLeft && (
+                <button
+                  type="button"
+                  id="remove-demo-content-btn"
+                  onClick={handleRemoveDemoContent}
+                  disabled={cleaningDemo}
+                  className="px-5 py-3 rounded-2xl border border-red-400/50 text-red-300 hover:bg-red-500/10 text-xs font-bold disabled:opacity-60 cursor-pointer"
+                >
+                  {cleaningDemo ? (isRtl ? 'جاري الحذف…' : 'Removing…') : isRtl ? 'حذف المحتوى التجريبي' : 'Remove sample content'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleApplyDesignerContent}
@@ -2046,6 +2098,7 @@ export default function AdminPanel({
               >
                 {applyingPack ? (isRtl ? 'جاري التطبيق…' : 'Applying…') : isRtl ? 'تطبيق المحتوى الجديد' : 'Apply new content'}
               </button>
+              </div>
             </div>
             
             {/* Header with Categorized Sub-tabs */}

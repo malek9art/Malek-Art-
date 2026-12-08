@@ -1,364 +1,41 @@
-import { DESIGNER_CONFIG_TEXT, DESIGNER_SERVICES, DESIGNER_SKILLS } from './designerContent';
 import { Project, Service, Skill, Stat, Testimonial, SiteConfig } from './types';
 
-export const DEFAULT_PROJECTS: Project[] = [
-  {
-    id: "1",
-    titleAr: "منصة تعليمية تفاعلية - EduSphere",
-    titleEn: "EduSphere Interactive Learning Platform",
-    descriptionAr: "نظام إدارة تعليمي متكامل (LMS) يدعم المسارات الذكية، التقييم التلقائي، ولوحات بيانات تفاعلية للمؤسسات الأكاديمية.",
-    descriptionEn: "Enterprise-grade LMS with AI-powered adaptive learning paths, automated assessments, and real-time analytics dashboards for academic institutions.",
-    contentAr: "تم تصميم EduSphere كنظام متكامل يجمع بين سهولة الاستخدام للمتعلمين والأدوات الرقابية للمعلمين. يدعم لوحات البيانات الديناميكية لتقدم الطلاب، والتقييم الذكي المدعوم بالذكاء الاصطناعي، وتخصيص الواجهات البصرية حسب الفئات العمرية مع تطبيق تقنية الـ Gamification لزيادة التفاعل بنسبة تجاوزت 40%.",
-    contentEn: "EduSphere is a comprehensive enterprise LMS combining extreme usability for students with rich grading tools for instructors. Features responsive progress grids, AI-powered learning recommendations, automated quizzes, and visual themes custom-built to boost active session times by 40%.",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "أنظمة تعليمية",
-    categoryEn: "EdTech Systems",
-    link: "https://example.com/project-1",
-    date: "2025-11",
-    sortOrder: 1,
-    productType: "system",
-    technologies: ["React", "Node.js", "PostgreSQL", "TensorFlow", "Redis", "WebSocket"],
-    featuresAr: ["مسارات تعلم ذكية مدعومة بالـ AI", "تقييم تلقائي فوري مع تحليلات", "لوحات بيانات تفاعلية للمعلمين", "نظام Gamification للمكافآت والتحديات", "تكامل مع Zoom و Google Classroom", "دعم كامل لمعايير SCORM"],
-    featuresEn: ["AI-powered adaptive learning paths", "Instant automated assessments with analytics", "Real-time instructor dashboards", "Gamification engine with rewards system", "Zoom & Google Classroom integration", "Full SCORM standard compliance"],
-    status: "live",
-    metrics: { users: "12K+", rating: 4.9, downloads: "5K+", uptime: "99.9%" },
-    gallery: [
-      "https://images.unsplash.com/photo-1501504905252-473c47e087f8?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: true,
-    accentColor: "#6366f1"
-  },
-  {
-    id: "2",
-    titleAr: "تطبيق إدارة المهام الذكي - TaskFlow",
-    titleEn: "TaskFlow Smart Task Management",
-    descriptionAr: "تطبيق متكامل لإدارة المشاريع والمهام مع ذكاء اصطناعي لتوزيع المهام تلقائياً وتتبع الأداء في الوقت الفعلي.",
-    descriptionEn: "Next-gen project management app with AI task delegation, real-time performance tracking, and intelligent workflow automation.",
-    contentAr: "يتميز TaskFlow بواجهة Bento Grid عصرية تتيح التحكم الكامل بالسحب والإفلات. يدعم لوحات التحكم الديناميكية، التنبيهات الذكية، الإحصائيات المتطورة، وتصميم واجهات ناعم ومريح للעין. يستخدم خوارزميات الذكاء الاصطناعي لتوزيع المهام بناءً على أداء الفريق ومهاراتهم.",
-    contentEn: "TaskFlow features a beautiful Bento Grid UI with full drag-and-drop control. Includes dynamic boards, smart notifications, advanced metrics, and eye-safe aesthetics. Uses AI algorithms to intelligently distribute tasks based on team performance and skill sets.",
-    image: "https://images.unsplash.com/photo-1507925921958-8a62f3d1a50d?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "تطبيقات إنتاجية",
-    categoryEn: "Productivity Apps",
-    link: "https://example.com/project-2",
-    date: "2026-02",
-    sortOrder: 2,
-    productType: "app",
-    technologies: ["React Native", "TypeScript", "Firebase", "OpenAI API", "Stripe"],
-    featuresAr: ["توزيع ذكي للمهام بالذكاء الاصطناعي", "لوحات Kanban تفاعلية مع سحب وإفلات", "تقارير أداء الفريق الأسبوعية", "تكامل مع Slack و Microsoft Teams", "وضع التركيز مع مؤقت Pomodoro", "إشعارات ذكية متعددة القنوات"],
-    featuresEn: ["AI-powered intelligent task distribution", "Interactive Kanban boards with drag-and-drop", "Weekly team performance reports", "Slack & Microsoft Teams integration", "Focus mode with Pomodoro timer", "Multi-channel smart notifications"],
-    status: "live",
-    metrics: { users: "28K+", rating: 4.8, downloads: "15K+" },
-    gallery: [
-      "https://images.unsplash.com/photo-1611224923853-80b023f02d71?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1531403009284-440f080d1e12?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#8b5cf6"
-  },
-  {
-    id: "3",
-    titleAr: "متجر إلكتروني عصري - LuxeStore",
-    titleEn: "LuxeStore Premium E-commerce Platform",
-    descriptionAr: "منصة تجارة إلكترونية متكاملة مع تجربة تسوق ثلاثية الأبعاد، نظام دفع ذكي، ولوحة تحكم تجارية شاملة.",
-    descriptionEn: "Full-featured e-commerce platform with 3D product visualization, smart checkout engine, and comprehensive merchant dashboard.",
-    contentAr: "LuxeStore يدمج بين التجارة الإلكترونية التقليدية والمعارض التفاعلية ثلاثية الأبعاد. يتميز بـ Micro-animations سلسة، وتأثيرات Glassmorphism للمنتجات، وتحسين مذهل للأداء وصل إلى 98% في PageSpeed. يتضمن نظام إدارة مخزون ذكي وتحليلات سلوك المشتري بالذكاء الاصطناعي.",
-    contentEn: "LuxeStore fuses traditional e-commerce with interactive 3D product showcases. Features smooth micro-animations, glassmorphism product cards, and achieved 98% PageSpeed score. Includes smart inventory management and AI-powered buyer behavior analytics.",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "أنظمة تجارة إلكترونية",
-    categoryEn: "E-commerce Systems",
-    link: "https://example.com/project-3",
-    date: "2026-04",
-    sortOrder: 3,
-    productType: "platform",
-    technologies: ["Next.js", "Stripe", "Sanity CMS", "Three.js", "Tailwind", "Vercel"],
-    featuresAr: ["عرض منتجات ثلاثي الأبعاد تفاعلي", "نظام دفع ذكي متعدد الخيارات", "لوحة تحكم تجارية شاملة", "تحليلات سلوك المشتري بالـ AI", "إدارة مخزون ذكية مع تنبيهات", "دعم RTL كامل للعربية"],
-    featuresEn: ["Interactive 3D product visualization", "Smart multi-option checkout engine", "Comprehensive merchant dashboard", "AI-powered buyer behavior analytics", "Smart inventory management with alerts", "Full RTL Arabic language support"],
-    status: "live",
-    metrics: { users: "45K+", rating: 4.7, downloads: "22K+", uptime: "99.8%" },
-    gallery: [
-      "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: true,
-    accentColor: "#f59e0b"
-  },
-  {
-    id: "4",
-    titleAr: "نظام الهوية الرقمية - BrandForge",
-    titleEn: "BrandForge Digital Identity System",
-    descriptionAr: "نظام متكامل لإدارة الهوية البصرية الرقمية يشمل مولد الشعارات بالذكاء الاصطناعي، دليل العلامة التجارية، وأدوات تصميم تلقائية.",
-    descriptionEn: "Complete digital identity management system with AI logo generator, brand guidelines engine, and automated design tools.",
-    contentAr: "BrandForge يوفر نظاماً شاملاً لإدارة الهوية البصرية من منصة واحدة. يتضمن مولداً للشعارات بالذكاء الاصطناعي، نظام إنشاء دليل العلامة التجارية تلقائياً، وأدوات تصميم المطبوعات والسوشيال ميديا. يدعم تصدير جميع الملفات بصيغ متعددة عالية الدقة.",
-    contentEn: "BrandForge provides a comprehensive visual identity management system from a single platform. Includes an AI logo generator, automated brand guideline creation, and design tools for print and social media. Supports exporting all assets in multiple high-resolution formats.",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "أنظمة تصميم",
-    categoryEn: "Design Systems",
-    link: "https://example.com/project-4",
-    date: "2025-08",
-    sortOrder: 4,
-    productType: "system",
-    technologies: ["React", "D3.js", "Canvas API", "OpenAI DALL-E", "Figma Plugin", "SVG.js"],
-    featuresAr: ["مولد شعارات ذكي بالـ AI", "دليل علامة تجارية تلقائي", "أدوات تصميم المطبوعات", "مولد منشورات السوشيال ميديا", "تصدير بصيغ متعددة عالية الدقة", "تكامل مع Figma و Adobe"],
-    featuresEn: ["AI-powered smart logo generator", "Automated brand guideline creation", "Print design tools", "Social media post generator", "Multi-format high-res export", "Figma & Adobe integration"],
-    status: "live",
-    metrics: { users: "8K+", rating: 4.6, downloads: "3K+" },
-    gallery: [
-      "https://images.unsplash.com/photo-1561070791-2526d30994b5?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#ec4899"
-  },
-  {
-    id: "5",
-    titleAr: "تطبيق الصحة واللياقة - VitalSync",
-    titleEn: "VitalSync Health & Fitness App",
-    descriptionAr: "تطبيق صحي شامل لتتبع اللياقة البدنية، التغذية، والصحة النفسية مع مدرب ذكي اصطناعي ومخططات تقدم تفاعلية.",
-    descriptionEn: "Comprehensive health app tracking fitness, nutrition, and mental wellness with an AI personal trainer and interactive progress charts.",
-    contentAr: "يركز VitalSync على تجميع البيانات الصحية المعقدة وعرضها في شكل بصري مبسط ومبهج. يستخدم نبرات الألوان المفعمة بالحيوية والرسوم البيانية التوضيحية الديناميكية. يتضمن مدرباً ذكياً يقترح تمارين مخصصة بناءً على تقدم المستخدم وأهدافه الصحية.",
-    contentEn: "VitalSync centers on making complex health data inviting and readable. Uses energetic color palettes, custom circular dials, and gamified progress cards. Features an AI trainer suggesting personalized exercises based on user progress and health goals.",
-    image: "https://images.unsplash.com/photo-1510519138101-570d1dca3d66?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "تطبيقات صحة",
-    categoryEn: "Health & Fitness Apps",
-    link: "https://example.com/project-5",
-    date: "2025-05",
-    sortOrder: 5,
-    productType: "app",
-    technologies: ["React Native", "HealthKit", "Google Fit", "Firebase ML", "Chart.js", "Node.js"],
-    featuresAr: ["مدرب ذكي اصطناعي للتمارين", "تتبع النوم والنشاط اليومي", "مخططات تغذية مخصصة", "تحديات اجتماعية مع الأصدقاء", "تكامل مع Apple Watch و Fitbit", "تقارير طبية شهرية شاملة"],
-    featuresEn: ["AI personal fitness trainer", "Sleep and daily activity tracking", "Custom nutrition meal plans", "Social challenges with friends", "Apple Watch & Fitbit integration", "Comprehensive monthly health reports"],
-    status: "live",
-    metrics: { users: "35K+", rating: 4.9, downloads: "20K+" },
-    gallery: [
-      "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#10b981"
-  },
-  {
-    id: "6",
-    titleAr: "منصة Web3 للعملات المشفرة - CryptoVerse",
-    titleEn: "CryptoVerse Web3 Ecosystem",
-    descriptionAr: "منصة متكاملة لتداول العملات المشفرة، إدارة المحافظ الرقمية، وتحليل السوق بالذكاء الاصطناعي مع واجهة Cyberpunk عصرية.",
-    descriptionEn: "Full Web3 ecosystem for crypto trading, digital wallet management, and AI market analysis with a futuristic Cyberpunk interface.",
-    contentAr: "CryptoVerse يدمج بين تكنولوجيا البلوك تشين وتفرد التصميم الرقمي. يتميز بمخططات بيانية فورية للأسعار، ودعم كامل لمحافظ التشفير المتعددة، ومظهر نيلي برتقالي نابض مع تأثيرات مالتيميديا جذابة. يستخدم خوارزميات التحليل الفني بالذكاء الاصطناعي لتوقعات السوق.",
-    contentEn: "CryptoVerse fuses blockchain technology with unique digital design. Features live price tickers, multi-wallet support, and neon blue-orange aesthetics with engaging multimedia effects. Uses AI technical analysis algorithms for market predictions.",
-    image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "أنظمة مالية رقمية",
-    categoryEn: "FinTech / Web3 Systems",
-    link: "https://example.com/project-6",
-    date: "2026-01",
-    sortOrder: 6,
-    productType: "platform",
-    technologies: ["React", "Solidity", "Web3.js", "Ethers.js", "D3.js", "Node.js", "GraphQL"],
-    featuresAr: ["تداول لحظي مع رسوم بيانية تفاعلية", "محافظ رقمية متعددة متزامنة", "تحليل فني ذكي بالـ AI", "صفقات تلقائية (Trading Bots)", "تكامل مع MetaMask و WalletConnect", "أمان متعدد الطبقات (2FA + Biometric)"],
-    featuresEn: ["Real-time trading with interactive charts", "Multi-wallet synchronized management", "AI-powered technical analysis", "Automated trading bots", "MetaMask & WalletConnect integration", "Multi-layer security (2FA + Biometric)"],
-    status: "beta",
-    metrics: { users: "18K+", rating: 4.5, downloads: "9K+" },
-    gallery: [
-      "https://images.unsplash.com/photo-1642790106117-e829e14a795f?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#06b6d4"
-  },
-  {
-    id: "7",
-    titleAr: "نظام تشخيص الصور الطبية - MediScan AI",
-    titleEn: "MediScan AI Medical Diagnostics",
-    descriptionAr: "نظام تشخيص طبي مدعوم بالذكاء الاصطناعي لتحليل الأشعة السينية والرنين المغناطيسي بدقة فائقة مع تقارير تلقائية.",
-    descriptionEn: "AI-powered medical diagnostic system for MRI & X-Ray analysis with ultra-high accuracy and automated reporting.",
-    contentAr: "MediScan AI مصمم للأطباء والاستشاريين لتسهيل قراءة الصور الطبية بدقة تصل إلى 99.2%. يتميز بواجهة مستخدم غاية في البساطة مع ميزات ذكية مثل التلوين الحراري لمناطق الإصابة، المقارنة التاريخية للصور، والتقارير الطبية التلقائية المعدة بالذكاء الاصطناعي التوليدي مع الامتثال الكامل لمعايير HIPAA.",
-    contentEn: "MediScan AI is built for radiologists and consultants to enhance MRI/X-ray reading with 99.2% accuracy. Features an ultra-clean interface with smart capabilities like thermal highlighting for injury zones, historical scan comparisons, and automated diagnostic reports drafted using Generative AI under full HIPAA compliance.",
-    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "أنظمة طبية ذكية",
-    categoryEn: "HealthTech AI Systems",
-    link: "https://example.com/project-7",
-    date: "2026-03",
-    sortOrder: 7,
-    productType: "system",
-    technologies: ["Python", "TensorFlow", "React", "DICOM", "FastAPI", "AWS S3", "PostgreSQL"],
-    featuresAr: ["تشخيص بالذكاء الاصطناعي بدقة 99.2%", "تلوين حراري لمناطق الإصابة", "مقارنة تاريخية للصور الطبية", "تقارير تلقائية بالـ Generative AI", "امتثال كامل لمعايير HIPAA", "تكامل مع أنظمة المستشفيات (PACS)"],
-    featuresEn: ["AI diagnosis with 99.2% accuracy", "Thermal highlighting for injury zones", "Historical scan comparison timeline", "Generative AI automated reports", "Full HIPAA compliance", "Hospital systems integration (PACS)"],
-    status: "live",
-    metrics: { users: "2.5K+", rating: 4.9, uptime: "99.99%" },
-    gallery: [
-      "https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: true,
-    accentColor: "#ef4444"
-  },
-  {
-    id: "8",
-    titleAr: "منصة إدارة الثروات - ApexFinance",
-    titleEn: "ApexFinance Wealth Management Portal",
-    descriptionAr: "منصة استثمارية ذكية لإدارة المحافظ المالية، تتبع الأسهم والعملات المشفرة مع لوحات تحكم تفاعلية وتحليلات متقدمة.",
-    descriptionEn: "Smart investment platform for portfolio management, stock & crypto tracking with interactive dashboards and advanced analytics.",
-    contentAr: "ApexFinance يجمع بين الرسوم البيانية التفاعلية الفورية وتحليلات المخاطر الذكية. تم استخدام واجهات بصرية غنية بتأثيرات الزجاج الشفاف (Glassmorphism)، مع تباينات لونية رائعة باستخدام D3.js لرسوم بيانية مبسطة تساعد المستثمرين في اتخاذ قراراتهم بثقة.",
-    contentEn: "ApexFinance integrates live interactive charts with smart risk analytics. Uses rich glassmorphism visual interfaces with stunning color contrasts, featuring D3.js-powered simplified charts helping investors make confident decisions.",
-    image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "أنظمة مالية",
-    categoryEn: "FinTech Solutions",
-    link: "https://example.com/project-8",
-    date: "2026-05",
-    sortOrder: 8,
-    productType: "system",
-    technologies: ["React", "D3.js", "Python", "FastAPI", "WebSocket", "Redis", "PostgreSQL"],
-    featuresAr: ["لوحات بيانات تفاعلية فورية", "تحليل مخاطر ذكي بالـ AI", "تتبع محافظ متعددة الأصول", "إشعارات تنبيهات الأسعار", "تقارير استثمارية شهرية", "تكامل مع Bloomberg و Yahoo Finance"],
-    featuresEn: ["Real-time interactive dashboards", "AI-powered risk analysis", "Multi-asset portfolio tracking", "Price alert notifications", "Monthly investment reports", "Bloomberg & Yahoo Finance integration"],
-    status: "live",
-    metrics: { users: "15K+", rating: 4.7, uptime: "99.95%" },
-    gallery: [
-      "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#f97316"
-  },
-  {
-    id: "9",
-    titleAr: "تطبيق السياحة الفاخرة - AeroElite",
-    titleEn: "AeroElite Private Travel Concierge",
-    descriptionAr: "تطبيق حجز رحلات فاخرة للطائرات الخاصة واليخوت مع خدمة كونسيرج ذكية وتصميم واجهة فخمة.",
-    descriptionEn: "Premium flight and yacht charter booking app with AI concierge service and luxurious interface design.",
-    contentAr: "AeroElite يركز على الفخامة والبساطة المطلقة لتناسب ذائقة كبار الشخصيات. يضم نظام حجز ذكي، تخطيط مباشر لمسارات الرحلات على الخريطة التفاعلية، خدمة محادثة فورية للحجوزات الخاصة، ومؤثرات حركية فائقة السلاسة تشعرك بالرفاهية.",
-    contentEn: "AeroElite emphasizes absolute simplicity and luxury for ultra-high-net-worth clients. Includes smart booking, dynamic map routing, instant VIP chat support, and fluid transitions creating an atmosphere of ultimate hospitality.",
-    image: "https://images.unsplash.com/photo-1540962351504-03099e0a754b?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "تطبيقات سياحة",
-    categoryEn: "Travel & Luxury Apps",
-    link: "https://example.com/project-9",
-    date: "2026-01",
-    sortOrder: 9,
-    productType: "app",
-    technologies: ["React Native", "MapBox", "Node.js", "Stripe", "Twilio", "MongoDB"],
-    featuresAr: ["حجز طائرات خاصة ويخوت فاخرة", "خريطة تفاعلية لتخطيط المسارات", "خدمة كونسيرج ذكية 24/7", "واجهة فاخرة بتأثيرات حركية سلسة", "نظام دفع آمن متعدد العملات", "برنامج ولاء VIP للمستخدمين"],
-    featuresEn: ["Private jet and luxury yacht booking", "Interactive map route planning", "24/7 AI concierge service", "Luxury UI with fluid animations", "Secure multi-currency payment", "VIP loyalty program"],
-    status: "live",
-    metrics: { users: "5K+", rating: 4.8, downloads: "2K+" },
-    gallery: [
-      "https://images.unsplash.com/photo-1436491865332-7a61a109db05?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1540962351504-03099e0a754b?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#d946ef"
-  },
-  {
-    id: "10",
-    titleAr: "معرض الفنون الرقمية ثلاثي الأبعاد - VividMuse",
-    titleEn: "VividMuse 3D Virtual Art Gallery",
-    descriptionAr: "معرض فني افتراضي غامر ثلاثي الأبعاد يتيح للزوار التجوال داخل صالة عرض فنية واستعراض وشراء اللوحات الرقمية.",
-    descriptionEn: "Immersive 3D virtual museum allowing visitors to explore galleries, view artwork in detail, and purchase verified digital masterpieces.",
-    contentAr: "VividMuse يجمع بين الفنون الكلاسيكية والتفاعل الرقمي الحديث باستخدام WebGL و Three.js. توفر تجربة تجول افتراضية بزاوية 360 درجة، وإضاءة تفاعلية وظلال واقعية، مع إمكانية المزايدة على الأعمال الفنية بأمان عبر البلوك تشين.",
-    contentEn: "VividMuse fuses classic museology with WebGL and Three.js mechanics. Offers 360-degree free roaming, dynamic gallery lighting shaders, high-DPI zoom interactions, and secure blockchain-based auction bidding for artworks.",
-    image: "https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=1200&auto=format&fit=crop",
-    categoryAr: "تجارب ويب ثلاثية الأبعاد",
-    categoryEn: "3D Web Experiences",
-    link: "https://example.com/project-10",
-    date: "2026-04",
-    sortOrder: 10,
-    productType: "platform",
-    technologies: ["Three.js", "WebGL", "React", "Blender", "Solidity", "IPFS", "GSAP"],
-    featuresAr: ["تجوال افتراضي 360 درجة", "إضاءة تفاعلية واقعية", "تكبير عالي الدقة للوحات", "مزاد إلكتروني آمن بالبلوك تشين", "تعليق صوتي من الفنانين", "معرض مخصص لكل فنان"],
-    featuresEn: ["360-degree virtual roaming", "Realistic interactive lighting", "High-DPI artwork zoom", "Blockchain-secured art auctions", "Artist audio commentary", "Custom gallery per artist"],
-    status: "beta",
-    metrics: { users: "7K+", rating: 4.8, downloads: "3K+" },
-    gallery: [
-      "https://images.unsplash.com/photo-1561214115-f2f134cc4912?q=80&w=800&auto=format&fit=crop",
-      "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?q=80&w=800&auto=format&fit=crop"
-    ],
-    isFeatured: false,
-    accentColor: "#a855f7"
-  }
-];
+/*
+ * No sample content ships with the site: everything visitors see comes from
+ * the owner's Firestore CMS. These empty values are only the shape the app
+ * starts from before the real data arrives.
+ */
+export const DEFAULT_PROJECTS: Project[] = [];
 
-export const DEFAULT_SERVICES: Service[] = DESIGNER_SERVICES;
+export const DEFAULT_SERVICES: Service[] = [];
 
-export const DEFAULT_SKILLS: Skill[] = DESIGNER_SKILLS;
+export const DEFAULT_SKILLS: Skill[] = [];
 
-export const DEFAULT_STATS: Stat[] = [
-  { id: "st1", value: "+50", labelAr: "مشروع مكتمل", labelEn: "Completed Projects" },
-  { id: "st2", value: "+5", labelAr: "سنوات الخبرة الإبداعية", labelEn: "Years of Experience" },
-  { id: "st3", value: "100%", labelAr: "رضا العملاء والشغف", labelEn: "Client Satisfaction" }
-];
+export const DEFAULT_STATS: Stat[] = [];
 
-export const DEFAULT_TESTIMONIALS: Testimonial[] = [
-  {
-    id: "t1",
-    nameAr: "عبد الله الغامدي",
-    nameEn: "Abdallah Al-Ghamdi",
-    roleAr: "الرئيس التنفيذي، تكنو-ريد",
-    roleEn: "CEO, TechnoRed",
-    commentAr: "عمل رائع ومتقن للغاية من مالك! استطاع ترجمة رؤيتنا بدقة وصنع لنا موقعاً بهوية ومظهر فني ترك انطباعاً مذهلاً لدى جميع شركائنا وعملائنا.",
-    commentEn: "An absolutely stunning piece of work by Malek! He captured our complex concepts and refined them into an interactive work of art. Our clients are mind-blown.",
-    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop"
-  },
-  {
-    id: "t2",
-    nameAr: "سارة جونسون",
-    nameEn: "Sarah Johnson",
-    roleAr: "مديرة التسويق، هيلثي للياقة",
-    roleEn: "Marketing Manager, Healthy Vitality",
-    commentAr: "احترافية فائقة في تصميم واجهة تطبيق الجوال. سرعة في التنفيذ واقتراحات ممتازة طوال فترة التطوير رفعت جودة مخرجات المشروع.",
-    commentEn: "Outstanding professionalism in designing our mobile UI layouts. Malek operates fast, responds quickly, and brought invaluable UX feedback to the table.",
-    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"
-  }
-];
+export const DEFAULT_TESTIMONIALS: Testimonial[] = [];
 
 export const DEFAULT_CONFIG: SiteConfig = {
-  aboutTextAr: "أنا مالك أحمد (مالك لوجيك)، مصمم ومطور واجهات ويب محترف مقيم في العالم الرقمي. لأكثر من 5 سنوات، كرست شغفي لتحويل الأفكار الإبداعية إلى واجهات تفاعلية مذهلة وتجارب مستخدم لا تُنسى. أجمع بين اللمسة الفنية الأنيقة والمهارة التقنية العالية لتقديم حلول متكاملة تضمن تفوق عملائي.",
-  aboutTextEn: "I am Malek, professional UI/UX Designer & Frontend Developer, known digitally as Malek Logic. For over 5 years, I've committed my energy to transforming challenging concepts into pixel-perfect interfaces and immersive interactive systems. I bridge visual elegance with modern code standards to yield products that standout.",
-  heroTextAr: "أصنع تجارب رقمية إبداعية تروي قصتك",
-  heroTextEn: "Designing Digital Experiences That Tell Your Story",
-  heroSubAr: "دمج احترافي بين الإبداع البصري القائم على الـ Glassmorphism والتطوير البرمجي الفائق لصنع واجهات رقمية مذهلة وقابلة للتوسع.",
-  heroSubEn: "Fusing beautiful Glassmorphism design and micro-animations with ultra-fast frontend engineering to craft interfaces that inspire and scale.",
-  profileImg: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=600&auto=format&fit=crop",
+  aboutTextAr: "",
+  aboutTextEn: "",
+  heroTextAr: "",
+  heroTextEn: "",
+  heroSubAr: "",
+  heroSubEn: "",
+  profileImg: "",
   logoImg: "",
   heroBgImg: "",
-  nameAr: "المهندس مالك لوجيك",
-  nameEn: "Malek Ahmed",
-  professionAr: "مصمم ومطور تفاعلي",
-  professionEn: "UI/UX & Web Dev Artist",
-  logoTextAr: "مالك لوجيك",
-  logoTextEn: "MALEK LOGIC",
+  nameAr: "",
+  nameEn: "",
+  professionAr: "",
+  professionEn: "",
+  logoTextAr: "",
+  logoTextEn: "",
   fontFamily: "thmanyah-sans",
   customFontFamily: "",
   customFontUrl: "",
   accentColor: "#1C99ED",
-  socialFacebook: "https://facebook.com/malekart",
-  socialTwitter: "https://twitter.com/malekart",
-  socialLinkedin: "https://linkedin.com/in/malekart",
-  socialGithub: "https://github.com/malekart",
-  socialInstagram: "https://instagram.com/malekart",
-  socialLinks: [
-    { id: 'soc-1', platform: 'GitHub', url: 'https://github.com/malekart' },
-    { id: 'soc-2', platform: 'LinkedIn', url: 'https://linkedin.com/in/malekart' },
-    { id: 'soc-3', platform: 'Twitter/X', url: 'https://twitter.com/malekart' },
-    { id: 'soc-4', platform: 'Instagram', url: 'https://instagram.com/malekart' }
-  ],
-  stat1Value: "+50",
-  stat1LabelAr: "مشروع مكتمل",
-  stat1LabelEn: "Completed Projects",
-  stat2Value: "+5",
-  stat2LabelAr: "سنوات الخبرة الإبداعية",
-  stat2LabelEn: "Years of Experience",
-  stat3Value: "100%",
-  stat3LabelAr: "رضا العملاء والشغف",
-  stat3LabelEn: "Client Satisfaction",
-  aiCustomPromptAr: "نظام مستشار التخطيط الذكي - نشط وجاهز للتحليل الفوري باحترافية كاملة.",
-  aiCustomPromptEn: "Intelligent Project Advisor - Active, responsive, and ready for modern product layouts.",
-  resumePhone: "+966 50 000 0000",
-  resumeEmail: "malikalwesabi@gmail.com",
-  resumeLocation: "الرياض، المملكة العربية السعودية / Riyadh, KSA",
-  resumeSummaryAr: "مصمم ومطور تفاعلي شغوف، ذو خبرة تفوق الخمس سنوات في تحويل الأفكار الإبداعية إلى منتجات رقمية فريدة تدمج بين جمال التصميم وقوة الأداء التقني واستهداف تجارب مستخدم حرة.",
-  resumeSummaryEn: "Highly passionate UI/UX Designer & Web Developer with 5+ years of active experience bringing creative visual ideas to life through robust frontend architectures and sleek design specs.",
-  resumeExperienceAr: "",
-  resumeExperienceEn: "",
-  resumeEducationAr: "",
-  resumeEducationEn: "",
-  ...DESIGNER_CONFIG_TEXT
+  socialLinks: [],
 };
 
 export const TRANSLATIONS = {
