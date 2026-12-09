@@ -8,7 +8,6 @@ import About from './components/About';
 import Services from './components/Services';
 import Portfolio from './components/Portfolio';
 import Skills from './components/Skills';
-import AIMatchmaker from './components/AIMatchmaker';
 import Contact from './components/Contact';
 import TestimonialsSpace from './components/TestimonialsSpace';
 import { FitText } from './components/ui/motion';
@@ -410,7 +409,7 @@ export default function App() {
   useEffect(() => {
     if (isAdminMode) return;
 
-    const sections = ['home', 'about', 'services', 'portfolio', 'matchmaker', 'contact'];
+    const sections = ['home', 'about', 'services', 'portfolio', 'contact'];
     let frame = 0;
 
     const handleScroll = () => {
@@ -482,7 +481,6 @@ export default function App() {
     { id: 'about', label: currentTranslations.navAbout },
     { id: 'services', label: currentTranslations.navServices },
     { id: 'portfolio', label: currentTranslations.navPortfolio },
-    { id: 'matchmaker', label: currentTranslations.navMatchmaker },
     { id: 'contact', label: currentTranslations.navContact },
   ];
 
@@ -590,8 +588,6 @@ export default function App() {
             <Portfolio currentLang={lang} projects={publicProjects} t={currentTranslations} />
 
             <Skills currentLang={lang} skills={publicSkillList} services={publicServiceList} projects={publicProjects} t={currentTranslations} />
-
-            <AIMatchmaker currentLang={lang} projects={publicProjects} config={publicConfig} t={currentTranslations} />
 
             <TestimonialsSpace currentLang={lang} reviews={publicReviews} onAddReview={handleNewReview} />
 

@@ -717,13 +717,16 @@ export default function AdminPanel({
   };
 
   // Projects prepared in advance, offered until they are added (matched by id).
-  const readyToAdd = READY_PROJECTS.filter((r) => !projects.some((p) => p.id === r.id));
+  const readyToAdd = READY_PROJECTS.filter((r) => !projects.some((p) => p.id === r.id && p.revision === r.revision));
+  const isReadyUpdate = (r: Project) => projects.some((p) => p.id === r.id);
   const [addingReadyId, setAddingReadyId] = useState<string | null>(null);
   const handleAddReadyProject = async (ready: Project) => {
     if (addingReadyId) return;
     setAddingReadyId(ready.id);
     try {
-      const updated = [...projects, ready];
+      // An update replaces the stored project in place; a new one is appended.
+      const exists = projects.some((p) => p.id === ready.id);
+      const updated = exists ? projects.map((p) => (p.id === ready.id ? ready : p)) : [...projects, ready];
       const cloudOk = await setProjects(updated);
       if (!cloudOk) {
         showSyncError();
@@ -732,11 +735,11 @@ export default function AdminPanel({
       localStorage.setItem('malek_projects', JSON.stringify(updated));
       setSavedConfirmModal({
         isOpen: true,
-        title: isRtl ? 'إضافة مشروع جديد' : 'New Project Added',
+        title: exists ? (isRtl ? 'تحديث مشروع' : 'Project Updated') : (isRtl ? 'إضافة مشروع جديد' : 'New Project Added'),
         message: isRtl
-          ? `تمت إضافة "${ready.titleAr}" إلى معرض الأعمال. يمكنك تعديله في أي وقت من قائمة المشاريع.`
-          : `"${ready.titleEn}" was added to the portfolio. You can edit it any time from the projects list.`,
-        type: 'project_added',
+          ? `تم ${exists ? 'تحديث' : 'إضافة'} "${ready.titleAr}" في معرض الأعمال. يمكنك تعديله في أي وقت من قائمة المشاريع.`
+          : `"${ready.titleEn}" was ${exists ? 'updated' : 'added to the portfolio'}. You can edit it any time from the projects list.`,
+        type: exists ? 'project_updated' : 'project_added',
       });
     } finally {
       setAddingReadyId(null);
@@ -1197,7 +1200,6 @@ export default function AdminPanel({
             { id: 'resume', label: isRtl ? "مكونات السيرة الذاتية" : "Resume PDF Fields", icon: <FileText className="w-4.5 h-4.5 text-warning" /> },
             { id: 'text', label: isRtl ? "الهوية والألوان والإنجازات" : "Branding & Stats", icon: <FileText className="w-4.5 h-4.5" /> },
             { id: 'requests', label: isRtl ? `طلبـات التصميـم (${designRequests.length})` : `Design Requests (${designRequests.length})`, icon: <Sparkles className="w-4.5 h-4.5 text-warning animate-pulse" /> },
-            { id: 'ai', label: isRtl ? "تخصيص مساعد الذكاء" : "AI Customizer", icon: <Grid className="w-4.5 h-4.5" /> },
             { id: 'analytics', label: isRtl ? "تحليلات متقدمة" : "Advanced Analytics", icon: <FileCode className="w-4.5 h-4.5" /> },
             { id: 'messages', label: `${t.adminTabMessages} (${messages.length})`, icon: <Mail className="w-4.5 h-4.5" /> }
           ].map((tab) => (
@@ -1247,7 +1249,9 @@ export default function AdminPanel({
                 <img src={ready.image} alt="" className="w-full sm:w-40 aspect-[16/10] object-cover rounded-xl border border-white/10" />
                 <div className="flex-1 min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#1C99ED]">
-                    {isRtl ? 'مشروع جاهز للإضافة' : 'Ready to add'}
+                    {isReadyUpdate(ready)
+                      ? (isRtl ? 'عرض احترافي جاهز لمشروع موجود' : 'Showcase update ready')
+                      : (isRtl ? 'مشروع جاهز للإضافة' : 'Ready to add')}
                   </p>
                   <p className="mt-1 text-white font-bold text-sm sm:text-base">{isRtl ? ready.titleAr : ready.titleEn}</p>
                   <p className="mt-1 text-white/60 text-xs leading-relaxed line-clamp-2">{isRtl ? ready.descriptionAr : ready.descriptionEn}</p>
@@ -1260,7 +1264,7 @@ export default function AdminPanel({
                   className="px-5 py-2.5 text-xs font-bold rounded-full bg-[#1C99ED] hover:bg-brand-accent text-white flex items-center justify-center gap-1.5 shadow cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>{addingReadyId === ready.id ? (isRtl ? 'جارٍ الإضافة…' : 'Adding…') : (isRtl ? 'إضافة إلى المعرض' : 'Add to portfolio')}</span>
+                  <span>{addingReadyId === ready.id ? (isRtl ? 'جارٍ الحفظ…' : 'Saving…') : isReadyUpdate(ready) ? (isRtl ? 'تطبيق التحديث' : 'Apply update') : (isRtl ? 'إضافة إلى المعرض' : 'Add to portfolio')}</span>
                 </button>
               </div>
             ))}
@@ -3060,50 +3064,6 @@ export default function AdminPanel({
           </form>
         )}
 
-        {/* ==================== TAB 5 DETAILS: INTELLIGENT AI PLANNING ADVISOR ==================== */}
-        {activeTab === 'ai' && (
-          <form onSubmit={handleSaveConfig} className="space-y-6 bg-white/5 p-6 sm:p-8 rounded-[32px] border border-white/10 backdrop-blur-lg text-start">
-            <h3 className="text-xs font-bold text-white uppercase tracking-widest font-mono border-b border-white/10 pb-3">
-              {isRtl ? "إدارة مستشار التخطيط ومطابقة المشاريع الذكي" : "Configure Intelligent AI Matchmaker Advisor"}
-            </h3>
-            
-            <p className="text-xs text-white/60 leading-relaxed mb-4">
-              {isRtl ? "هنا يمكنك تحديد الإرشادات والنطاق والسياق الذي يتبعه مستشار التخطيط البرمجي الذكي عند الرد على العملاء لترتيب مشاريعهم حسب اهتماماتك الفنية والجمالية." : "Define custom prompt instructions, active matching behaviors or standard starting orientations that direct the interactive AI planning advisor."}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-xs uppercase tracking-wider font-semibold text-white mb-2">{isRtl ? "توجيهات فكر المستشار بالعربية" : "Advisor System Persona (Arabic)"}</label>
-                <textarea
-                  rows={4}
-                  value={cAIPromptAr}
-                  onChange={(e) => setcAIPromptAr(e.target.value)}
-                  className="w-full text-xs rounded-2xl bg-black/40 border border-white/10 p-4 text-white focus:outline-none lg:leading-relaxed font-sans"
-                  placeholder="نظام مستشار التخطيط الذكي - نشط وجاهز للتحليل الفوري..."
-                />
-              </div>
-              <div>
-                <label className="block text-xs uppercase tracking-wider font-semibold text-white mb-2">{isRtl ? "توجيهات فكر المستشار بالإنجليزية" : "Advisor System Persona (English)"}</label>
-                <textarea
-                  rows={4}
-                  value={cAIPromptEn}
-                  onChange={(e) => setcAIPromptEn(e.target.value)}
-                  className="w-full text-xs rounded-2xl bg-black/40 border border-white/10 p-4 text-white focus:outline-none lg:leading-relaxed font-sans"
-                  placeholder="Intelligent Project Advisor - Active, responsive..."
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-4 border-t border-white/10">
-              <button
-                type="submit"
-                className="px-6 py-2.5 rounded-full bg-accent hover:opacity-90 font-bold text-white text-xs uppercase tracking-wider cursor-pointer shadow-md"
-              >
-                {t.adminSave}
-              </button>
-            </div>
-          </form>
-        )}
 
         {/* ==================== TAB: ANALYTICS (extracted component with real data) ==================== */}
         {activeTab === 'analytics' && (
