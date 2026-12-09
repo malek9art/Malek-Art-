@@ -37,7 +37,6 @@ export default function Navbar({
     { id: 'about', label: t.navAbout },
     { id: 'services', label: t.navServices },
     { id: 'portfolio', label: t.navPortfolio },
-    { id: 'matchmaker', label: t.navMatchmaker },
     { id: 'contact', label: t.navContact },
   ];
 

@@ -11,6 +11,8 @@ export interface ProjectVideo {
 
 export interface Project {
   id: string;
+  /** Version of a prepared project (see content/readyProjects); lets the admin know it was applied. */
+  revision?: string;
   titleAr: string;
   titleEn: string;
   descriptionAr: string;
