@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
+import ChannelIcons from './components/ui/ChannelIcons';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Showcase from './components/Showcase';
@@ -474,7 +475,17 @@ export default function App() {
           ...(publicConfig?.socialGithub ? [{ platform: 'GitHub', url: publicConfig.socialGithub }] : []),
           ...(publicConfig?.socialLinkedin ? [{ platform: 'LinkedIn', url: publicConfig.socialLinkedin }] : []),
           ...(publicConfig?.socialTwitter ? [{ platform: 'X', url: publicConfig.socialTwitter }] : []),
+          ...(publicConfig?.socialFacebook ? [{ platform: 'Facebook', url: publicConfig.socialFacebook }] : []),
+          ...(publicConfig?.socialInstagram ? [{ platform: 'Instagram', url: publicConfig.socialInstagram }] : []),
         ];
+  // Footer channel icons: email and phone first, then the social networks.
+  const footerEmail = (publicConfig?.resumeEmail || 'malikalwesabi@gmail.com').trim();
+  const footerPhone = (publicConfig?.resumePhone || '').trim();
+  const footerChannels = [
+    ...(footerEmail ? [{ name: 'email', url: `mailto:${footerEmail}` }] : []),
+    ...(footerPhone ? [{ name: 'phone', url: `tel:${footerPhone.replace(/[^\d+]/g, '')}` }] : []),
+    ...footerSocials.map((sl) => ({ name: sl.platform, url: sl.url })),
+  ];
 
   const footerLinks = [
     { id: 'home', label: currentTranslations.navHome },
@@ -647,18 +658,10 @@ export default function App() {
             </nav>
 
             <div className="md:col-span-3 space-y-6">
-              {footerSocials.length > 0 && (
+              {footerChannels.length > 0 && (
                 <div>
                   <h4 className="font-display ml-caps ml-wide text-[11px] text-ml-fg-3 mb-4">{isRtl ? 'القنوات والشبكات' : 'Connected Networks'}</h4>
-                  <ul className="flex flex-col gap-2.5 text-sm">
-                    {footerSocials.map((item, idx) => (
-                      <li key={idx}>
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="ml-focus ml-link text-ml-fg-2 hover:text-ml-fg transition-colors">
-                          {item.platform}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+                  <ChannelIcons channels={footerChannels} isRtl={isRtl} />
                 </div>
               )}
               {publicConfig.resumeLocation && (

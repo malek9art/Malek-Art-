@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Phone, MapPin, Copy, Check, Send, CheckCircle2, ShieldAlert,
-  Github, Linkedin, X as XIcon, Facebook, Instagram, Youtube, MessageCircle, Globe, Dribbble, Figma,
 } from 'lucide-react';
 import { ContactMessage, SocialLink } from '../types';
 import { FadeIn } from './ui/motion';
-import { ArrowOut } from './ui/primitives';
+import ChannelIcons from './ui/ChannelIcons';
 
 interface ContactProps {
   currentLang: 'ar' | 'en';
@@ -92,21 +91,6 @@ export default function Contact({ currentLang, onNewMessage, t, config }: Contac
     } catch {
       window.location.href = `mailto:${contactEmail}`;
     }
-  };
-
-  const getSocialIcon = (platform: string) => {
-    const p = platform.toLowerCase();
-    const cls = 'w-4 h-4 shrink-0';
-    if (p.includes('git')) return <Github className={cls} />;
-    if (p.includes('link')) return <Linkedin className={cls} />;
-    if (p.includes('face')) return <Facebook className={cls} />;
-    if (p.includes('inst')) return <Instagram className={cls} />;
-    if (p.includes('yout')) return <Youtube className={cls} />;
-    if (p.includes('dribb')) return <Dribbble className={cls} />;
-    if (p.includes('figma')) return <Figma className={cls} />;
-    if (p.includes('whats') || p.includes('phone') || p.includes('call')) return <MessageCircle className={cls} />;
-    if (p.includes('twit') || p === 'x' || p.includes('x/') || p.includes('/x')) return <XIcon className={cls} />;
-    return <Globe className={cls} />;
   };
 
   // Same source priority as before: the CMS socialLinks list, else the individual fields.
@@ -203,26 +187,7 @@ export default function Contact({ currentLang, onNewMessage, t, config }: Contac
             {socialLinks.length > 0 && (
               <FadeIn y={20}>
                 <p className={`${label} mb-2`}>{t.socialLinksTitle}</p>
-                <ul className="border-t border-ml-line">
-                  {socialLinks.map((item) => (
-                    <li key={item.name + item.url} className="border-b border-ml-line">
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ml-focus group flex items-center justify-between gap-4 py-4 text-ml-fg-2 hover:text-ml-fg transition-colors"
-                      >
-                        <span className="flex items-center gap-3 font-display ml-caps ml-wide text-sm">
-                          {getSocialIcon(item.name)}
-                          {item.name}
-                        </span>
-                        <span className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
-                          <ArrowOut isRtl={isRtl} />
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                <ChannelIcons channels={socialLinks} isRtl={isRtl} size="lg" showLabels className="mt-4" />
               </FadeIn>
             )}
           </div>
