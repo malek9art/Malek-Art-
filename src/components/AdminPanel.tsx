@@ -7,6 +7,7 @@ import { hasDemoContent, isDemoProject, isDemoReview, withoutDemoConfig, publicS
 import { Project, ProjectVideo, VideoKind, VideoOrientation, Service, ContactMessage, SiteConfig, SocialLink, SmartDesignRequest, Skill, ClientReview, CustomFontData } from '../types';
 import { saveCustomFontDB, clearCustomFontDB } from '../lib/dbService';
 import { compressImage, ImageValidationError } from '../lib/imageCompress';
+import { READY_PROJECTS } from '../content/readyProjects';
 import { FONT_OPTIONS, CUSTOM_FONT_ID, applyFont, getFontById, injectCustomFontFaces, fontFormat, readFileAsDataUrl } from '../lib/fonts';
 import { useAuth } from '../auth/authContext';
 import AdminLogin from './admin/AdminLogin';
@@ -715,6 +716,33 @@ export default function AdminPanel({
     setPMetricsUptime(p.metrics?.uptime || '');
   };
 
+  // Projects prepared in advance, offered until they are added (matched by id).
+  const readyToAdd = READY_PROJECTS.filter((r) => !projects.some((p) => p.id === r.id));
+  const [addingReadyId, setAddingReadyId] = useState<string | null>(null);
+  const handleAddReadyProject = async (ready: Project) => {
+    if (addingReadyId) return;
+    setAddingReadyId(ready.id);
+    try {
+      const updated = [...projects, ready];
+      const cloudOk = await setProjects(updated);
+      if (!cloudOk) {
+        showSyncError();
+        return;
+      }
+      localStorage.setItem('malek_projects', JSON.stringify(updated));
+      setSavedConfirmModal({
+        isOpen: true,
+        title: isRtl ? 'إضافة مشروع جديد' : 'New Project Added',
+        message: isRtl
+          ? `تمت إضافة "${ready.titleAr}" إلى معرض الأعمال. يمكنك تعديله في أي وقت من قائمة المشاريع.`
+          : `"${ready.titleEn}" was added to the portfolio. You can edit it any time from the projects list.`,
+        type: 'project_added',
+      });
+    } finally {
+      setAddingReadyId(null);
+    }
+  };
+
   const startAddProject = () => {
     setEditingProject(null);
     setIsAddingProject(true);
@@ -1208,6 +1236,34 @@ export default function AdminPanel({
                 </button>
               </div>
             )}
+
+            {/* Ready-made projects waiting to be published */}
+            {!isAddingProject && !editingProject && readyToAdd.map((ready) => (
+              <div
+                key={ready.id}
+                id={`ready-project-${ready.id}`}
+                className="flex flex-col sm:flex-row gap-4 sm:items-center p-4 rounded-2xl border border-[#1C99ED]/40 bg-[#1C99ED]/10"
+              >
+                <img src={ready.image} alt="" className="w-full sm:w-40 aspect-[16/10] object-cover rounded-xl border border-white/10" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#1C99ED]">
+                    {isRtl ? 'مشروع جاهز للإضافة' : 'Ready to add'}
+                  </p>
+                  <p className="mt-1 text-white font-bold text-sm sm:text-base">{isRtl ? ready.titleAr : ready.titleEn}</p>
+                  <p className="mt-1 text-white/60 text-xs leading-relaxed line-clamp-2">{isRtl ? ready.descriptionAr : ready.descriptionEn}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleAddReadyProject(ready)}
+                  disabled={addingReadyId !== null}
+                  id={`add-ready-project-${ready.id}`}
+                  className="px-5 py-2.5 text-xs font-bold rounded-full bg-[#1C99ED] hover:bg-brand-accent text-white flex items-center justify-center gap-1.5 shadow cursor-pointer whitespace-nowrap disabled:opacity-60 disabled:cursor-wait"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{addingReadyId === ready.id ? (isRtl ? 'جارٍ الإضافة…' : 'Adding…') : (isRtl ? 'إضافة إلى المعرض' : 'Add to portfolio')}</span>
+                </button>
+              </div>
+            ))}
 
             {/* Editing / Creating Project UI Workspace Panel */}
             {(isAddingProject || editingProject) && (

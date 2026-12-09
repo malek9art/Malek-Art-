@@ -993,7 +993,7 @@ function ProjectModal({
           <div className="mt-12 sm:mt-16 grid gap-10 lg:grid-cols-[1fr_340px] lg:gap-16">
             <div>
               {content && (
-                <div className="whitespace-pre-line text-ml-fg-2 leading-[1.85] text-[15px] sm:text-base max-w-3xl">{content.trim()}</div>
+                <RichText text={content} />
               )}
               {features.length > 0 && (
                 <div className="mt-10">
@@ -1049,5 +1049,60 @@ function ProjectModal({
         </div>
       </div>
     </motion.div>
+  );
+}
+
+/**
+ * Project write-up. Plain text stays plain (one paragraph per block); a few
+ * simple markers add structure: "## Heading", "- item" lists and "---" rules.
+ */
+function RichText({ text }: { text: string }) {
+  type Block = { kind: 'h' | 'p' | 'ul' | 'hr'; lines: string[] };
+  const blocks: Block[] = [];
+  let cur: Block | null = null;
+  const flush = () => { if (cur) blocks.push(cur); cur = null; };
+  for (const raw of text.trim().split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) { flush(); continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line)) { flush(); blocks.push({ kind: 'hr', lines: [] }); continue; }
+    const h = line.match(/^#{1,3}\s+(.*)$/);
+    if (h) { flush(); blocks.push({ kind: 'h', lines: [h[1]] }); continue; }
+    const li = line.match(/^[-•*]\s+(.*)$/);
+    if (li) {
+      if (cur?.kind !== 'ul') { flush(); cur = { kind: 'ul', lines: [] }; }
+      cur.lines.push(li[1]);
+      continue;
+    }
+    if (cur?.kind !== 'p') { flush(); cur = { kind: 'p', lines: [] }; }
+    cur.lines.push(line);
+  }
+  flush();
+
+  return (
+    <div className="max-w-3xl text-ml-fg-2 leading-[1.85] text-[15px] sm:text-base">
+      {blocks.map((b, i) => {
+        if (b.kind === 'hr') return <hr key={i} className="my-8 border-ml-line" />;
+        if (b.kind === 'h') {
+          return (
+            <h3 key={i} className="mt-10 first:mt-0 mb-3 font-display text-lg sm:text-xl font-semibold text-ml-fg">
+              {b.lines[0]}
+            </h3>
+          );
+        }
+        if (b.kind === 'ul') {
+          return (
+            <ul key={i} className="my-4 space-y-2">
+              {b.lines.map((l, j) => (
+                <li key={j} className="flex gap-3">
+                  <span className="mt-[0.7em] w-1.5 h-1.5 rounded-full bg-ml-accent shrink-0" aria-hidden="true" />
+                  <span>{l}</span>
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        return <p key={i} className="my-4 first:mt-0 whitespace-pre-line">{b.lines.join('\n')}</p>;
+      })}
+    </div>
   );
 }
