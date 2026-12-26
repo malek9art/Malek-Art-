@@ -27,7 +27,7 @@ export default function AdminLogin({ currentLang, setIsLoggedIn }: AdminLoginPro
     setPassError('');
     try {
       const designatedAdmin = (import.meta.env.VITE_ADMIN_EMAIL || "malikalwesabi@gmail.com").toLowerCase().trim();
-      if (emailKey !== designatedAdmin && emailKey !== 'admin@malek.art' && emailKey !== 'admin@malek') {
+      if (emailKey !== designatedAdmin) {
         setPassError(isRtl ? 'البريد الإلكتروني المدخل غير مخصص للمسؤول.' : 'The entered email is not designated as administrator.');
         return;
       }
