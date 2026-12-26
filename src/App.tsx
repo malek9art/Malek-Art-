@@ -26,7 +26,6 @@ import {
   getConfigDB, saveConfigDB,
   getCustomFontDB,
   getMessagesDB, saveMessageDB, deleteMessageDB,
-  seedDefaultAdminUser,
   subscribeConfig,
   subscribeProjects,
   subscribeServices,
@@ -141,25 +140,6 @@ export default function App() {
       try { setMessages(JSON.parse(localMsg)); } catch (e) {}
     }
 
-    // Background seeder to ensure default values exist in Firestore on first-run.
-    const seedDatabase = async () => {
-      // Firestore rules restrict writes to authenticated admins. Skip seeding for
-      // anonymous visitors entirely — otherwise every visitor generates a burst of
-      // permission-denied write errors (and this is why the panel must be logged-in
-      // to publish anything).
-      if (!isAuthenticated) return;
-      try {
-        // No sample content is ever written to the database: the site shows
-        // only what the owner publishes from the admin panel.
-        // 6. Seed Default Admin
-        await seedDefaultAdminUser('malikalwesabi@gmail.com');
-      } catch (err) {
-        console.warn("[Seeding Notice] Database seeding warning:", err);
-      }
-    };
-
-    seedDatabase();
-
     // Set up real-time subscription listeners to sync updates instantly to all devices
     const unsubConfig = subscribeConfig((cloudConfig) => {
       if (cloudConfig) {
@@ -195,18 +175,18 @@ export default function App() {
         setReviews(cloudReviews);
         localStorage.setItem('malek_client_reviews', JSON.stringify(cloudReviews));
       }
-    });
+    }, isAuthenticated);
 
-    const unsubMessages = subscribeMessages((cloudMsg) => {
+    // Contact messages are readable by signed-in staff only.
+    const unsubMessages = isAuthenticated ? subscribeMessages((cloudMsg) => {
       if (cloudMsg) {
         setMessages(cloudMsg);
         localStorage.setItem('malek_messages', JSON.stringify(cloudMsg));
       }
-    });
+    }) : () => {};
 
     // Cleanup subscription listeners on component unmount.
-    // Re-runs when auth state changes so that an admin login triggers the one-time
-    // first-run seeding (writes require auth per Firestore rules).
+    // Re-runs when auth state changes so that staff get pending reviews and messages.
     return () => {
       unsubConfig();
       unsubProjects();

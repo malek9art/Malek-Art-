@@ -27,11 +27,7 @@ export class FirebaseAuthService implements IAuthService {
     //    This guarantees the owner can never be permanently locked out of their own
     //    panel by a misconfigured role (e.g. a document with role = 'editor'/'viewer').
     const designatedAdmin = (import.meta.env.VITE_ADMIN_EMAIL || "malikalwesabi@gmail.com").toLowerCase().trim();
-    if (
-      trimmedEmail === designatedAdmin ||
-      trimmedEmail === "admin@malek.art" ||
-      trimmedEmail === "admin@malek"
-    ) {
+    if (trimmedEmail === designatedAdmin) {
       return { role: 'admin', permissions: allPermissions };
     }
 

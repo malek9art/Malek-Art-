@@ -13,11 +13,18 @@ service cloud.firestore {
     function myEmail() {
       return request.auth.token.email.lower();
     }
+    function emailVerified() {
+      return request.auth.token.email_verified == true;
+    }
     function isOwner() {
+      // The owner's email already has an account, so nobody else can sign up
+      // with it; no verification check here so the owner is never locked out.
       return signedIn() && myEmail() == 'malikalwesabi@gmail.com';
     }
     function roleIn(roles) {
-      return signedIn()
+      // Invited accounts must have a verified email: otherwise anyone could
+      // sign up first with an invited address that has no account yet.
+      return signedIn() && emailVerified()
         && exists(/databases/$(database)/documents/admin_users/$(myEmail()))
         && get(/databases/$(database)/documents/admin_users/$(myEmail())).data.get('role', '') in roles;
     }
@@ -26,6 +33,9 @@ service cloud.firestore {
     }
     function isStaff() {
       return isEditor() || roleIn(['viewer']);
+    }
+    function shortText(v, minLen, maxLen) {
+      return v is string && v.size() >= minLen && v.size() <= maxLen;
     }
 
     // 1. Public read / editor write CMS collections
@@ -48,14 +58,33 @@ service cloud.firestore {
 
     // 2. Public submissions
     match /reviews/{id} {
-      allow read: if true;
-      // Visitors may submit a review, but only as 'pending' (so nobody can
-      // publish an approved review without the admin).
-      allow create: if isEditor() || request.resource.data.status == 'pending';
+      // Visitors see approved reviews only; pending ones stay with the staff.
+      allow read: if resource.data.status == 'approved' || isStaff();
+      // Visitors may submit a review only as 'pending', with the form's
+      // fields and sane sizes (so nobody can publish without the admin, or
+      // store large junk documents).
+      allow create: if isEditor() || (
+        request.resource.data.keys().hasOnly(['id', 'name', 'rating', 'comment', 'date', 'status'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.id == id
+        && shortText(request.resource.data.name, 1, 100)
+        && shortText(request.resource.data.comment, 1, 2000)
+        && shortText(request.resource.data.date, 1, 60)
+        && request.resource.data.rating is number
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+      );
       allow update, delete: if isEditor();
     }
     match /messages/{id} {
-      allow create: if true;
+      allow create: if
+        request.resource.data.keys().hasOnly(['id', 'name', 'email', 'subject', 'message', 'date'])
+        && request.resource.data.id == id
+        && shortText(request.resource.data.name, 1, 100)
+        && shortText(request.resource.data.email, 3, 200)
+        && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+$')
+        && shortText(request.resource.data.subject, 0, 200)
+        && shortText(request.resource.data.message, 1, 5000)
+        && shortText(request.resource.data.date, 1, 60);
       allow read: if isStaff();
       allow update, delete: if isEditor();
     }

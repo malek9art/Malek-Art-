@@ -6,10 +6,12 @@ import {
   deleteDoc, 
   getDoc,
   updateDoc,
-  onSnapshot
+  onSnapshot,
+  query,
+  where
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { Project, Service, Skill, ContactMessage, SiteConfig, ClientReview, AdminUser, CustomFontData } from "../types";
+import { Project, Service, Skill, ContactMessage, SiteConfig, ClientReview, CustomFontData } from "../types";
 
 // Helper to convert Firebase query snapshot to list
 async function getCollectionData<T>(collectionName: string): Promise<T[]> {
@@ -177,119 +179,6 @@ export async function deleteMessageDB(id: string): Promise<void> {
   }
 }
 
-/**
- * @deprecated Legacy SHA-256 Client-side hashing.
- * Authentication has been migrated to official Firebase Authentication SDK.
- */
-export async function hashPassword(password: string): Promise<string> {
-  const msgBuffer = new TextEncoder().encode(password);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-/**
- * @deprecated Legacy client-side user database lookup.
- * Authentication is now managed directly via Firebase Auth and useAuth().
- */
-export async function getAdminUserDB(email: string): Promise<AdminUser | null> {
-  const trimmedEmail = email.toLowerCase().trim();
-  const isDefaultAdmin = trimmedEmail === 'malikalwesabi@gmail.com' || 
-                         trimmedEmail === 'admin@malek.art' || 
-                         trimmedEmail === 'admin@malek';
-
-  // ALWAYS check local storage first for instant, zero-delay responses!
-  const local = localStorage.getItem(`malek_admin_${trimmedEmail}`);
-  if (local) {
-    try {
-      const parsed = JSON.parse(local) as AdminUser;
-      // Start a background fetch to update the local cache, but don't block the UI!
-      const docRef = doc(db, "admin_users", trimmedEmail);
-      getDoc(docRef).then((docSnap) => {
-        if (docSnap.exists()) {
-          localStorage.setItem(`malek_admin_${trimmedEmail}`, JSON.stringify(docSnap.data()));
-        }
-      }).catch(() => {});
-      
-      return parsed;
-    } catch (e) {}
-  }
-
-  // If there's no local storage, try fetching from the cloud, but with a strict timeout (e.g., 1.5 seconds)
-  // to avoid infinite loading spinners on slow or restricted networks.
-  try {
-    const docRef = doc(db, "admin_users", trimmedEmail);
-    const cloudFetchPromise = getDoc(docRef).then(async (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data() as AdminUser;
-        localStorage.setItem(`malek_admin_${trimmedEmail}`, JSON.stringify(data));
-        return data;
-      }
-      return null;
-    });
-
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500));
-    const cloudAdmin = await Promise.race([cloudFetchPromise, timeoutPromise]);
-    if (cloudAdmin) {
-      return cloudAdmin;
-    }
-  } catch (error) {
-    console.warn("[Offline/Sync Notice] Error fetching admin user from cloud:", error);
-  }
-  
-  // Try local fallback as a last resort
-  if (isDefaultAdmin) {
-    const defaultAdmin: AdminUser = {
-      email: trimmedEmail,
-      passwordHash: "",
-      isFirstLogin: true,
-      createdAt: new Date().toISOString()
-    };
-    // Save locally immediately
-    localStorage.setItem(`malek_admin_${trimmedEmail}`, JSON.stringify(defaultAdmin));
-    // Save to cloud in background
-    const docRef = doc(db, "admin_users", trimmedEmail);
-    setDoc(docRef, defaultAdmin).catch(() => {});
-    return defaultAdmin;
-  }
-  return null;
-}
-
-export async function saveAdminUserDB(admin: AdminUser): Promise<void> {
-  const trimmedEmail = admin.email.toLowerCase().trim();
-  // Always write to local storage first for absolute resilience and instant UI updates
-  localStorage.setItem(`malek_admin_${trimmedEmail}`, JSON.stringify(admin));
-  
-  // Non-blocking background save to Cloud Firestore so the user never gets stuck waiting/spinning
-  try {
-    const docRef = doc(db, "admin_users", trimmedEmail);
-    setDoc(docRef, admin).catch((error) => {
-      console.warn("[Offline/Sync Notice] Background save to Firestore failed:", error);
-    });
-  } catch (error) {
-    console.warn("[Offline/Sync Notice] Error initializing cloud save:", error);
-  }
-}
-
-export async function seedDefaultAdminUser(email: string): Promise<void> {
-  try {
-    const trimmedEmail = email.toLowerCase().trim();
-    const existingAdmin = await getAdminUserDB(trimmedEmail);
-    if (!existingAdmin) {
-      const defaultAdmin: AdminUser = {
-        email: trimmedEmail,
-        passwordHash: "", // No password set initially
-        isFirstLogin: true,
-        createdAt: new Date().toISOString()
-      };
-      await saveAdminUserDB(defaultAdmin);
-      console.log(`Seeded default admin user: ${trimmedEmail}`);
-    }
-  } catch (error) {
-    console.warn("[Offline/Sync Notice] Error seeding default admin user:", error);
-  }
-}
-
 // 9. Real-time Subscription Functions for live instant updates on all devices
 export function subscribeConfig(onUpdate: (config: SiteConfig) => void): () => void {
   const docRef = doc(db, "config", "site_config");
@@ -352,9 +241,15 @@ export function subscribeSkills(onUpdate: (skills: Skill[]) => void): () => void
   });
 }
 
-export function subscribeReviews(onUpdate: (reviews: ClientReview[]) => void): () => void {
+export function subscribeReviews(
+  onUpdate: (reviews: ClientReview[]) => void,
+  includePending = false
+): () => void {
+  // Visitors may read approved reviews only (see firestore.rules), so they must
+  // ask for exactly those; signed-in staff also get the pending ones to moderate.
   const colRef = collection(db, "reviews");
-  return onSnapshot(colRef, (snapshot) => {
+  const source = includePending ? colRef : query(colRef, where("status", "==", "approved"));
+  return onSnapshot(source, (snapshot) => {
     // An empty result read from the local cache (offline, or Firestore blocked
     // by the network) is not real data: keep what the app already shows.
     if (snapshot.empty && snapshot.metadata.fromCache) return;
